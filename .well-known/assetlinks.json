@@ -1,8 +1,13 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "online.menouf360.twa",
-        "sha256_cert_fingerprints": ["56:A2:A4:59:DB:3F:D0:5E:F2:1D:B2:C4:38:F5:E2:0A:CB:E6:65:03:91:19:4C:B4:FD:DB:9A:A1:05:3A:6F:90"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.menouf360.twa",
+      "sha256_cert_fingerprints": [
+        "66:67:D0:52:09:59:2A:D6:96:F5:02:AF:44:24:97:8D:A8:E4:61:5B:77:C9:1B:72:3F:B7:F4:1C:4A:92:C5:51",
+        "56:A2:A4:59:DB:3F:D0:5E:F2:1D:B2:C4:38:F5:E2:0A:CB:E6:65:03:91:19:4C:B4:FD:DB:9A:A1:05:3A:6F:90"
+      ]
+    }
+  }
+]
