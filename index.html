@@ -1908,7 +1908,7 @@ window.addEventListener('online', () => toast('عادت شبكة الإنترن�
 function friendly(err) {
   const c = err.code || '';
   if (c.includes('email-already-in-use')) return 'الرقم ده مسجل قبل كده، ادخل مباشرة';
-  if (c.includes('weak-password')) return 'كلمة المرور 6 خانات على الأقل';
+  if (c.includes('weak-password')) return 'كلمة المرور 8 خانات على الأقل';
   if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'الرقم أو كلمة المرور غلط';
   return 'حدث خطأ، حاول مجدداً';
 }
@@ -2256,7 +2256,7 @@ function renderDeals() {
   $('dealsList').innerHTML = list.map(o => `
     <div class="deal-card" data-deal="${o.id}">
       <div class="deal-media">
-        ${o.image ? `<img src="${o.image}" loading="lazy" alt="">` : `<span class="deal-ph">🎁</span>`}
+        ${o.image ? `<img src="${esc(o.image)}" loading="lazy" alt="">` : `<span class="deal-ph">🎁</span>`}
         <div class="deal-badge">${esc(o.discount || 'عرض')}</div>
       </div>
       <div class="deal-body">
@@ -2294,7 +2294,7 @@ $('moreDealsBtn').onclick = () => {
     <div class="card" data-deal="${o.id}" style="cursor:pointer;padding:12px">
       <div class="row" style="align-items:center">
         <div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1">
-          ${o.image ? `<img src="${o.image}" style="width:58px;height:58px;border-radius:12px;object-fit:cover;flex:none" alt="">` : `<div class="biz-ico" style="width:48px;height:48px">🎁</div>`}
+          ${o.image ? `<img src="${esc(o.image)}" style="width:58px;height:58px;border-radius:12px;object-fit:cover;flex:none" alt="">` : `<div class="biz-ico" style="width:48px;height:48px">🎁</div>`}
           <div style="min-width:0">
             <div class="name" style="font-size:15px">${esc(o.bizName || o.title)}</div>
             <div class="spec">${esc(o.title || '')}</div>
@@ -2362,7 +2362,7 @@ function renderAdminOffers() {
   box.innerHTML = offers.map(o => {
     const expired = !!(o.expiresAt && o.expiresAt <= now);
     return `<div class="lr" style="flex-direction:column;align-items:stretch;gap:6px">
-      ${o.image ? `<img src="${o.image}" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:12px">` : ''}
+      ${o.image ? `<img src="${esc(o.image)}" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:12px">` : ''}
       <div class="row">
         <strong>${esc(o.title)} (${esc(o.discount)})</strong>
         <div style="display:flex;gap:4px;flex-wrap:wrap">${expired ? '<span class="badge r">منتهي</span>' : ''}${badge(o.status || 'pending')}</div>
@@ -2808,7 +2808,8 @@ $('authForm').onsubmit = async e => {
   e.preventDefault();
   const phone = cleanPhone($('phone').value), pass = $('password').value;
   if (!PHONE_RE.test(phone)) return toast('رقم موبايل مصري صحيح (11 رقم)');
-  if (pass.length < 6) return toast('كلمة المرور 6 خانات على الأقل');
+  if (mode === 'register' && pass.length < 8) return toast('كلمة المرور 8 خانات على الأقل');
+  if (mode === 'login' && pass.length < 6) return toast('كلمة المرور 6 خانات على الأقل');
   $('authBtn').disabled = true;
   try {
     if (mode === 'register') {
@@ -2926,14 +2927,6 @@ $('editNameBtn').onclick = async () => {
     await updateDoc(doc(db, 'users', me.uid), { name: cleanName });
     profile.name = cleanName;
     renderProfileCard();
-    const pendingBiz = myBiz.filter(b => b.status === 'pending');
-    if (pendingBiz.length) {
-      try {
-        const batch = writeBatch(db);
-        pendingBiz.forEach(b => batch.update(doc(db, 'businesses', b.id), { ownerName: cleanName }));
-        await batch.commit();
-      } catch (e) {}
-    }
     toast('تم تحديث الاسم ✅');
   } catch (err) { toast('تعذر تحديث الاسم'); }
 };
@@ -3199,7 +3192,7 @@ function renderBrowse() {
             <a class="btn wa" target="_blank" href="${waBizUrl(b, ph)}" data-track-wa="${b.id}">💬 واتساب</a>
           </div>` : ''}
         </div>
-        ${cover ? `<div class="biz-thumb-wrap"><img class="biz-thumb" src="${cover}" loading="lazy" alt="" onerror="this.parentElement.remove()"></div>` : ''}
+        ${cover ? `<div class="biz-thumb-wrap"><img class="biz-thumb" src="${esc(cover)}" loading="lazy" alt="" onerror="this.parentElement.remove()"></div>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -3260,7 +3253,7 @@ function renderMap() {
     m.bindPopup(`<div style="font-family:Cairo;text-align:right;min-width:140px">
       <strong>${esc(b.name)}</strong><br>
       <small style="color:#555">${esc(sub || '')}${isRE(b) ? '' : ' · ' + (isOpen(b.hours) ? '🟢 مفتوح' : '⚪ مغلق')}</small><br>
-      <button style="margin-top:6px;background:#0c5d3f;color:#fff;border:0;padding:4px 10px;border-radius:99px;font-weight:700;cursor:pointer" onclick="window.openById('${b.id}')">التفاصيل</button>
+      <button style="margin-top:6px;background:#0c5d3f;color:#fff;border:0;padding:4px 10px;border-radius:99px;font-weight:700;cursor:pointer" onclick="window.openById('${esc(b.id)}')">التفاصيل</button>
     </div>`);
     bMarkers.push(m);
   });
@@ -3359,7 +3352,7 @@ async function loadGallery(b) {
     } catch (e) { photos = []; }
   }
   if (curBiz?.id !== b.id || !photos.length) return;
-  box.innerHTML = photos.map(p => `<img src="${p}" loading="lazy" alt="">`).join('');
+  box.innerHTML = photos.map(p => `<img src="${esc(p)}" loading="lazy" alt="">`).join('');
   box.classList.remove('hidden');
 }
 $('mGallery').onclick = e => {
@@ -3724,7 +3717,7 @@ $('bizForm').onsubmit = async e => {
     } else {
       const ref = doc(collection(db, 'businesses'));
       const extra = pics ? { thumb: pics.thumb, photoCount: pics.photos.length } : {};
-      await setDoc(ref, { ...data, ...extra, ownerId: me.uid, ownerName: profile.name, verified: false, featured: false, createdAt: serverTimestamp() });
+      await setDoc(ref, { ...data, ...extra, ownerId: me.uid, verified: false, featured: false, createdAt: serverTimestamp() });
       if (d) await setDoc(doc(db, 'regs', ref.id), { regNo });
       if (pics) await setDoc(doc(db, 'bizPhotos', ref.id), { ownerId: me.uid, photos: pics.photos, updatedAt: serverTimestamp() });
       toast('تم إرسال نشاطك وسيظهر بعد المراجعة ✅');
@@ -3969,6 +3962,7 @@ $('cleanBtn').onclick = async () => {
       const upd = {};
       if (b.regNo) { await setDoc(doc(db, 'regs', b.id), { regNo: b.regNo }); upd.regNo = deleteField(); }
       if (b.ownerPhone) upd.ownerPhone = deleteField();
+      if (b.ownerName) upd.ownerName = deleteField();
       if (Object.keys(upd).length) { await updateDoc(doc(db, 'businesses', b.id), upd); n++; }
     }
     if (n > 0) markBizDirty();
@@ -4023,7 +4017,7 @@ function renderAdmin() {
     const reInfo = re ? `<p class="muted" style="font-size:12.5px">💰 ${fmtPrice(b.rePrice) || '—'} جنيه · 📐 ${esc(b.reArea || '—')} م² · 🛏️ ${esc(b.reRooms || '—')} غرف · ${reExpired(b) ? '⛔ منتهي' : '⏳ ينتهي ' + fd(b.expiresAt)}</p>` : '';
     return `<div class="card ${b.featured ? 'fe' : ''}">
     <div class="row"><div><h3 class="ct">${esc(b.name)}</h3>
-    <span class="muted">👤 ${esc(b.ownerName || '')} · 📞 ${esc(ph)}</span></div>${badge(b.status)}</div>
+    <span class="muted">📞 ${esc(ph)}</span></div>${badge(b.status)}</div>
     <p style="color:var(--p);font-weight:700;font-size:13px;margin-top:6px">${b.type === 'doctor' ? 'طبيب (' + esc(b.specialty) + ')' : esc(b.category)}</p>
     ${reInfo}
     <p class="muted">${b.address ? '📍 ' + esc(b.address) + ' · ' : ''}📸 ${b.photoCount || 0} صورة</p>
