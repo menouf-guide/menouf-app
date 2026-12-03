@@ -469,8 +469,6 @@ textarea{min-height:85px;resize:vertical}
 
 /* =========================================================
    MENOUF 360 — PREMIUM CREAM / EMERALD / GOLD SKIN
-   Visual-only overrides. Existing HTML, IDs and JavaScript
-   remain unchanged.
    ========================================================= */
 :root{
   --bg:#fffdf3;
@@ -719,7 +717,6 @@ input:focus,select:focus,textarea:focus{
   .biz-body{gap:10px}
   .biz-thumb-wrap{width:108px}
 }
-/* Preserve the existing dark-mode option and its contrast. */
 :root[data-theme="dark"]{
   --bg:#080d0b;
   --bgGlow:rgba(16,185,129,.10);
@@ -801,7 +798,6 @@ input:focus,select:focus,textarea:focus{
   border-color:var(--b2);
 }
 
-
 /* إصلاح تباين الوضع الليلي لكروت الأنشطة والنماذج */
 :root[data-theme="dark"] .card:not(.fe){
   background:var(--card)!important;
@@ -870,7 +866,6 @@ input:focus,select:focus,textarea:focus{
 .exit-confirm-actions button{flex:1;min-height:46px;border:0;border-radius:14px;font:inherit;font-weight:800;cursor:pointer}
 .exit-stay-btn{background:var(--p,#16a34a);color:#fff}
 .exit-leave-btn{background:var(--row,#eef2ee);color:var(--txt,#17211b);border:1px solid var(--b,rgba(0,0,0,.12))!important}
-
 </style>
 <script>
 let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;});
@@ -898,7 +893,6 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
   </div>
 </div>
 
-
 <!-- الدخول -->
 <section id="authView" class="hidden">
   <div class="wrap" style="max-width:400px;margin-top:32px">
@@ -909,7 +903,7 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
     </div>
     <form id="authForm" class="card" style="padding:24px">
       <h3 id="authTitle" class="ct" style="text-align:center;margin-bottom:18px">تسجيل الدخول</h3>
-      <div class="field hidden" id="nameField"><label>الاسم بالكامل</label><input id="name" placeholder="محمد أحمد"></div>
+      <div class="field hidden" id="nameField"><label>الاسم بالكامل</label><input id="name" maxlength="80" placeholder="محمد أحمد"></div>
       <div class="field"><label>رقم الموبايل</label><input id="phone" type="tel" inputmode="tel" placeholder="010xxxxxxxx" maxlength="11"></div>
       <div class="field"><label>كلمة المرور</label><input id="password" type="password" placeholder="••••••••"></div>
       <button class="btn" id="authBtn" type="submit" style="margin-top:10px">دخول</button>
@@ -1028,17 +1022,17 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
         <div id="typeFields" class="hidden">
           <div class="card">
             <div class="ct" style="margin-bottom:14px">البيانات الأساسية</div>
-            <div class="field"><label id="nameLbl">الاسم</label><input id="bName" required></div>
-            <div class="field"><label>رقم هاتف التواصل (واتساب)</label><input id="bPhone" type="tel" placeholder="01xxxxxxxxx" required></div>
+            <div class="field"><label id="nameLbl">الاسم</label><input id="bName" maxlength="100" required></div>
+            <div class="field"><label>رقم هاتف التواصل (واتساب)</label><input id="bPhone" type="tel" maxlength="11" placeholder="01xxxxxxxxx" required></div>
             <div class="field" id="specF"><label>التخصص</label><select id="bSpec"></select></div>
             <div class="field" id="catF"><label>التصنيف</label><select id="bCat"></select></div>
-            <div class="field" id="regF"><label>رقم القيد في النقابة (للتوثيق، لا يظهر للعامة)</label><input id="bReg" inputmode="numeric"></div>
-            <div class="field" id="priceF"><label>سعر الكشف (اختياري)</label><input id="bPrice" inputmode="numeric"></div>
+            <div class="field" id="regF"><label>رقم القيد في النقابة (للتوثيق، لا يظهر للعامة)</label><input id="bReg" inputmode="numeric" maxlength="30"></div>
+            <div class="field" id="priceF"><label>سعر الكشف (اختياري)</label><input id="bPrice" inputmode="numeric" maxlength="20"></div>
             <div id="reFields" class="hidden">
               <div class="field"><label>نوع العقار</label><select id="reCat"></select></div>
-              <div class="field"><label>السعر بالجنيه (إيجار شهري أو سعر البيع)</label><input id="rePrice" inputmode="numeric"></div>
-              <div class="field"><label>المساحة (م²)</label><input id="reArea" inputmode="numeric"></div>
-              <div class="field"><label>عدد الغرف</label><input id="reRooms" inputmode="numeric"></div>
+              <div class="field"><label>السعر بالجنيه (إيجار شهري أو سعر البيع)</label><input id="rePrice" inputmode="numeric" maxlength="15"></div>
+              <div class="field"><label>المساحة (م²)</label><input id="reArea" inputmode="numeric" maxlength="20"></div>
+              <div class="field"><label>عدد الغرف</label><input id="reRooms" inputmode="numeric" maxlength="20"></div>
               <p class="muted" style="font-size:12px">الإعلان بيفضل ظاهر 30 يوم، وبعدها بيتقفل، وتقدر تجدده من "أنشطتي".</p>
             </div>
             <div class="field hidden" id="customCatF">
@@ -1062,8 +1056,8 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
             <p class="muted" style="margin-top:8px">حرّك الدبوس لمكان النشاط بالظبط، أو اضغط على الخريطة.</p>
             <div id="pickMap" class="hidden"></div>
             <p class="muted" id="geoStatus" style="margin-bottom:10px"></p>
-            <div class="field"><label>العنوان بالتفصيل</label><input id="bAddr" required></div>
-            <div class="field"><label>علامة مميزة (اختياري)</label><input id="bLandmark"></div>
+            <div class="field"><label>العنوان بالتفصيل</label><input id="bAddr" maxlength="200" required></div>
+            <div class="field"><label>علامة مميزة (اختياري)</label><input id="bLandmark" maxlength="120"></div>
             <input type="hidden" id="bLat"><input type="hidden" id="bLng">
           </div>
           <div class="card" id="hoursCard">
@@ -1077,8 +1071,8 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
             <p class="muted" style="margin-bottom:8px">العميل يقدر يختار منها ويبعت الطلب على واتساب.</p>
             <div id="itemsBox"></div>
             <div style="display:flex;gap:6px;margin-top:8px">
-              <input id="iName" placeholder="الخدمة / الصنف" style="flex:2">
-              <input id="iPrice" placeholder="السعر" inputmode="numeric" style="flex:1">
+              <input id="iName" placeholder="الخدمة / الصنف" maxlength="60" style="flex:2">
+              <input id="iPrice" placeholder="السعر" inputmode="numeric" maxlength="15" style="flex:1">
               <button type="button" class="btn s sm" id="addItem">+</button>
             </div>
           </div>
@@ -1355,7 +1349,6 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
   <button type="button" id="closeImg" class="img-zoom-close" title="إغلاق">&times;</button>
   <img id="zoomImg" src="" alt="">
 </div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1373,7 +1366,8 @@ try {
 }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cleanPhone = s => String(s ?? '').replace(/\D/g, '');
+const toEnDigits = s => String(s ?? '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
+const cleanPhone = s => toEnDigits(s).replace(/\D/g, '');
 const PHONE_RE = /^01[0125]\d{8}$/;
 const emailOf = p => p + '@menouf.app';
 const ADMIN_PHONE = '01002480665';
@@ -1390,6 +1384,7 @@ const OFFERS_EMPTY_KEY = 'menouf_offers_empty';
 const ANN_VER_KEY = 'menouf_ann_ver';
 const ANN_TS_KEY = 'menouf_ann_ts';
 const ANN_EMPTY_KEY = 'menouf_ann_empty';
+const DIRTY_BIZ_KEY = 'menouf_admin_dirty';
 const BIZ_MAX_AGE = 7 * DAY_MS;
 const tsMs = x => x?.toMillis?.() ?? 0;
 const fd = ms => ms ? new Date(ms).toLocaleString('ar-EG') : '';
@@ -1459,6 +1454,7 @@ let exitDialogOpen = false;
 let exitConfirmed = false;
 
 function pushExitGuard() {
+  if (history.state?.menoufExitGuard) return;
   try { history.pushState({ ...(history.state || {}), menoufExitGuard: true }, ''); } catch (e) {}
 }
 function showExitConfirm() {
@@ -1470,7 +1466,6 @@ function hideExitConfirm() {
   $('exitConfirm').classList.add('hidden');
 }
 
-// نضيف نقطة رجوع داخلية حتى نعرض تأكيدًا بدل الخروج المفاجئ من الصفحة الرئيسية.
 pushExitGuard();
 
 window.addEventListener('popstate', () => {
@@ -1491,21 +1486,25 @@ window.addEventListener('popstate', () => {
   }
   if (exitDialogOpen) {
     hideExitConfirm();
-    pushExitGuard();
     return;
   }
   showExitConfirm();
-  pushExitGuard();
 });
 
-$('stayInAppBtn').onclick = hideExitConfirm;
+$('stayInAppBtn').onclick = () => {
+  hideExitConfirm();
+  pushExitGuard();
+};
 $('leaveAppBtn').onclick = () => {
   hideExitConfirm();
   exitConfirmed = true;
   try { history.back(); } catch (e) { exitConfirmed = false; }
 };
 $('exitConfirm').onclick = e => {
-  if (e.target.id === 'exitConfirm') hideExitConfirm();
+  if (e.target.id === 'exitConfirm') {
+    hideExitConfirm();
+    pushExitGuard();
+  }
 };
 $('closeImg').onclick = closeImgZoom;
 $('imgModal').onclick = e => { if (e.target.id === 'imgModal') closeImgZoom(); };
@@ -1785,6 +1784,7 @@ const periodsOf = t => {
   if (t.from2 && t.to2) p.push([t.from2, t.to2]);
   return p;
 };
+const isAlwaysOpen = hrs => Array.isArray(hrs) && hrs.length === 7 && hrs.every(h => h.open && h.from === '00:00' && h.to >= '23:59');
 function isOpen(hours) {
   if (!Array.isArray(hours) || !hours.length) return false;
   const { cur, satIdx: today } = cairoNow();
@@ -1885,7 +1885,7 @@ $('rmPhotos').onchange = e => {
 };
 
 /* ---------- الحالة العامة ---------- */
-let me = null, profile = null, unsubs = [], guest = false, mode = 'login';
+let me = null, profile = null, unsubs = [], guest = false, mode = 'login', pendingRegProfile = null;
 let approved = [], myBiz = [], allBiz = [], reports = [], reviews = [], notifs = [], announces = [], offers = [];
 let myStats = {}, statsLoaded = false;
 let loadingPage = false, deepHandled = false, dirtyBizVer = false, publicMeta = null;
@@ -2041,6 +2041,7 @@ async function bumpMetaFields(fields) {
     if (fields.includes('bizVer')) {
       localStorage.setItem(BIZ_VER_KEY, ts);
       localStorage.setItem(BIZ_TS_KEY, ts);
+      localStorage.removeItem(DIRTY_BIZ_KEY);
       dirtyBizVer = false;
       $('pubVerBar')?.classList.add('hidden');
     }
@@ -2058,6 +2059,7 @@ const bumpBizVersion = () => bumpMetaFields(['bizVer']);
 
 function markBizDirty() {
   dirtyBizVer = true;
+  try { localStorage.setItem(DIRTY_BIZ_KEY, '1'); } catch (e) {}
   $('pubVerBar')?.classList.remove('hidden');
 }
 
@@ -2315,6 +2317,16 @@ $('allDealsModal').onclick = e => { if (e.target.id === 'allDealsModal') closeBa
 $('closeDeal').onclick = () => closeBaseModal('dealModal');
 $('dealModal').onclick = e => { if (e.target.id === 'dealModal') closeBaseModal('dealModal'); };
 
+function resetOfferModal() {
+  $('oTitle').value = '';
+  $('oDiscount').value = '';
+  $('oDesc').value = '';
+  $('oDays').value = '1';
+  if (prevOfferUrl) { URL.revokeObjectURL(prevOfferUrl); prevOfferUrl = null; }
+  offerPhoto = null;
+  $('oPhoto').value = '';
+  $('oPrev').innerHTML = '';
+}
 $('oPhoto').onchange = e => {
   const f = e.target.files && e.target.files[0];
   if (prevOfferUrl) { URL.revokeObjectURL(prevOfferUrl); prevOfferUrl = null; }
@@ -2323,8 +2335,8 @@ $('oPhoto').onchange = e => {
   prevOfferUrl = URL.createObjectURL(f);
   $('oPrev').innerHTML = `<img src="${prevOfferUrl}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:14px">`;
 };
-$('closeOffer').onclick = () => closeBaseModal('offerModal');
-$('offerModal').onclick = e => { if (e.target.id === 'offerModal') closeBaseModal('offerModal'); };
+$('closeOffer').onclick = () => { resetOfferModal(); closeBaseModal('offerModal'); };
+$('offerModal').onclick = e => { if (e.target.id === 'offerModal') { resetOfferModal(); closeBaseModal('offerModal'); } };
 $('oSave').onclick = async () => {
   const bizId = $('oBizId').value, title = $('oTitle').value.trim(), discount = $('oDiscount').value.trim();
   if (!title || !discount) return toast('اكتب عنوان العرض والخصم');
@@ -2343,10 +2355,8 @@ $('oSave').onclick = async () => {
       createdAt: serverTimestamp()
     });
     if (isAdm) await bumpMetaFields(['offersVer']);
+    resetOfferModal();
     closeBaseModal('offerModal');
-    $('oTitle').value = ''; $('oDiscount').value = ''; $('oDesc').value = '';
-    if (prevOfferUrl) { URL.revokeObjectURL(prevOfferUrl); prevOfferUrl = null; }
-    offerPhoto = null; $('oPhoto').value = ''; $('oPrev').innerHTML = '';
     toast(isAdm ? 'تم نشر العرض ✅' : 'تم إرسال العرض وهيظهر بعد موافقة الإدارة 🔥');
   } catch (e) {
     toast('تعذر إرسال العرض، تأكد إنه مفيش عرض شغّال حالياً');
@@ -2813,13 +2823,22 @@ $('authForm').onsubmit = async e => {
   $('authBtn').disabled = true;
   try {
     if (mode === 'register') {
-      const name = $('name').value.trim();
+      const name = $('name').value.trim().slice(0, 80);
       if (!name) throw { code: 'name' };
+      pendingRegProfile = { name, phone, role: 'user' };
       const c = await createUserWithEmailAndPassword(auth, emailOf(phone), pass);
       await setDoc(doc(db, 'users', c.user.uid), { name, phone, role: 'user', createdAt: serverTimestamp() });
-      setTimeout(() => location.reload(), 1500);
+      if (me?.uid === c.user.uid) {
+        profile = { uid: c.user.uid, ...pendingRegProfile };
+        renderProfileCard();
+      }
+      pendingRegProfile = null;
+      toast('تم إنشاء الحساب بنجاح ✅');
     } else await signInWithEmailAndPassword(auth, emailOf(phone), pass);
-  } catch (err) { toast(err.code === 'name' ? 'اكتب اسمك' : friendly(err)); }
+  } catch (err) {
+    pendingRegProfile = null;
+    toast(err.code === 'name' ? 'اكتب اسمك' : friendly(err));
+  }
   $('authBtn').disabled = false;
 };
 
@@ -2865,10 +2884,20 @@ onAuthStateChanged(auth, async user => {
   $('navAdd').classList.remove('hidden'); $('navMine').classList.remove('hidden'); $('bellBtn').classList.remove('hidden');
   $('logoutBtn').textContent = '🚪'; $('logoutBtn').title = 'خروج'; $('logoutBtn').onclick = () => signOut(auth);
   const s = await getDoc(doc(db, 'users', user.uid));
-  profile = s.exists() ? { uid: user.uid, ...s.data() } : { uid: user.uid, name: 'مستخدم', role: 'user', phone: '' };
+  profile = s.exists()
+    ? { uid: user.uid, ...s.data() }
+    : (pendingRegProfile ? { uid: user.uid, ...pendingRegProfile } : { uid: user.uid, name: 'مستخدم', role: 'user', phone: '' });
   const isAdm = profile.role === 'admin';
   $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
   $('adminTab').classList.toggle('hidden', !isAdm);
+  if (isAdm) {
+    try {
+      if (localStorage.getItem(DIRTY_BIZ_KEY) === '1') {
+        dirtyBizVer = true;
+        $('pubVerBar')?.classList.remove('hidden');
+      }
+    } catch (e) {}
+  }
   renderProfileCard();
   initPulse(); listen(); renderTrains(); updateNextTrainPulse(); buildCats(); buildSubCats(); updateDynamicTools(); buildTypeChips(); buildHours();
   currentTab = 'browse'; switchTab('browse');
@@ -3072,7 +3101,7 @@ $('fNear').onclick = () => {
 $('fMap').onclick = () => {
   mapView = !mapView; $('fMap').classList.toggle('active', mapView);
   if (mapView) { trainOn = false; $('fTrain').classList.remove('active'); }
-  applyView(); if (mapView) renderMap(); renderBrowse();
+  applyView(); renderBrowse();
 };
 
 function filtered() {
@@ -3096,7 +3125,7 @@ function filtered() {
       || (browseCat === 'معامل وأشعة' && (browseSub === 'أخرى' ? (!CATS.lab.includes(b.category) || b.category === 'أخرى') : b.category === browseSub))
       || (browseCat === 'جيم ونادي' && (browseSub === 'أخرى' ? (!CATS.gym.includes(b.category) || b.category === 'أخرى') : b.category === browseSub));
     const qOk = !q || matchesQuery(b, q);
-    const h24Ok = !only24h || b.category === 'صيدلية 24 ساعة' || normAr((b.name || '') + ' ' + (b.desc || '')).includes('24');
+    const h24Ok = !only24h || b.category === 'صيدلية 24 ساعة' || isAlwaysOpen(b.hours) || normAr((b.name || '') + ' ' + (b.desc || '')).includes('24');
     return catOk && subOk && qOk && h24Ok && (!onlyOpen || (!isRE(b) && isOpen(b.hours)));
   }).map(b => ({ ...b, km: userPos ? dist(userPos.lat, userPos.lng, b.lat, b.lng) : null }))
     .sort((a, b) => {
@@ -3120,6 +3149,7 @@ function filtered() {
 
 const pendingStats = {};
 function trackStat(bizId, field) {
+  if (guest || !me?.uid) return;
   pendingStats[bizId] = pendingStats[bizId] || {};
   pendingStats[bizId][field] = (pendingStats[bizId][field] || 0) + 1;
 }
@@ -3297,7 +3327,7 @@ function renderCartBar() {
   let total = 0, countItems = 0;
   entries.forEach(([idx, qv]) => {
     const it = curBiz.items[+idx];
-    if (it) { countItems += qv; total += (parseFloat(it.price) || 0) * qv; }
+    if (it) { countItems += qv; total += (parseFloat(toEnDigits(it.price)) || 0) * qv; }
   });
   $('mCartTxt').textContent = `🛒 ${countItems} صنف · الإجمالي التقريبي: ${total} جنيه`;
   $('mCartBar').classList.remove('hidden');
@@ -3318,7 +3348,7 @@ $('mCartWa').onclick = () => {
   const lines = []; let total = 0;
   Object.entries(cart).forEach(([idx, qv]) => {
     if (qv > 0 && curBiz.items[+idx]) {
-      const it = curBiz.items[+idx], p = parseFloat(it.price) || 0;
+      const it = curBiz.items[+idx], p = parseFloat(toEnDigits(it.price)) || 0;
       lines.push(`• ${it.name} × ${qv} = ${p * qv} جنيه`);
       total += p * qv;
     }
@@ -3476,7 +3506,7 @@ function renderRatings(b) {
       <div class="star-pick" id="starPick" style="margin-top:10px">
         ${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" class="${n <= (mine?.rating || 0) ? 'on' : ''}">★</button>`).join('')}
       </div>
-      <input id="revText" placeholder="اكتب رأيك (اختياري)" value="${esc(mine?.text || '')}" style="margin-top:8px">
+      <input id="revText" maxlength="200" placeholder="اكتب رأيك (اختياري)" value="${esc(mine?.text || '')}" style="margin-top:8px">
       <button class="btn sm" id="revSave" data-edit="${mine ? 1 : ''}" style="margin-top:8px">${mine ? 'تعديل تقييمي' : 'إضافة تقييم'}</button>`;
   }
   $('mRatings').innerHTML = `<div class="rt-bar">
@@ -3621,7 +3651,7 @@ $('addItem').onclick = () => {
   const n = $('iName').value.trim();
   if (!n) return toast('اكتب الخدمة أو الصنف');
   if (items.length >= 20) return toast('الحد 20 بند');
-  items.push({ name: n, price: $('iPrice').value.trim() || '0' });
+  items.push({ name: n, price: toEnDigits($('iPrice').value.trim()) || '0' });
   $('iName').value = ''; $('iPrice').value = ''; renderItems();
 };
 
@@ -3629,15 +3659,21 @@ $('bizForm').onsubmit = async e => {
   e.preventDefault();
   if (!type) return toast('اختار نوع النشاط أولاً');
   const d = type === 'doctor', re = type === 'real_estate', del = type === 'delivery', phone = cleanPhone($('bPhone').value);
+  const bNameVal = $('bName').value.trim().slice(0, 100);
+  const bAddrVal = del ? '' : $('bAddr').value.trim().slice(0, 200);
+  const rawRePrice = toEnDigits($('rePrice').value).replace(/\D/g, '');
+
+  if (!bNameVal) return toast('اكتب اسم النشاط');
   if (!PHONE_RE.test(phone)) return toast('رقم تواصل مصري صحيح (11 رقم)');
   if (d && !$('bSpec').value) return toast('اختار التخصص');
   if (d && $('bReg').value.trim().length < 3) return toast('اكتب رقم القيد بالنقابة');
   if (!d && !re && !del && !$('bCat').value) return toast('اختار التصنيف');
   if (re && !$('reCat').value) return toast('اختار نوع العقار');
-  if (re && !$('rePrice').value.trim()) return toast('اكتب السعر');
+  if (re && !rawRePrice) return toast('اكتب السعر بالأرقام');
   if (!del && !$('bLat').value) return toast('حدد مكان النشاط على الخريطة');
+  if (!del && !bAddrVal) return toast('اكتب العنوان بالتفصيل');
 
-  const customCat = $('bCustomCat').value.trim();
+  const customCat = $('bCustomCat').value.trim().slice(0, 40);
   const pickedVal = d ? $('bSpec').value : re ? $('reCat').value : del ? '' : $('bCat').value;
   if (pickedVal === 'أخرى' && !customCat) return toast('اكتب اسم التصنيف أو التخصص في الخانة');
 
@@ -3659,23 +3695,23 @@ $('bizForm').onsubmit = async e => {
     }
   }
 
-  const regNo = $('bReg').value.trim();
+  const regNo = toEnDigits($('bReg').value.trim());
   const nextStatus = (editId && adminEditing) ? (editOrigStatus || 'approved') : 'pending';
   const data = {
-    phone, type, name: $('bName').value.trim(),
+    phone, type, name: bNameVal,
     specialty: d ? (pickedVal === 'أخرى' ? customCat : pickedVal) : null,
     category: d ? 'دكاترة' : del ? 'دليفري' : (pickedVal === 'أخرى' ? customCat : pickedVal),
-    price: d ? $('bPrice').value.trim() : null,
-    desc: $('bDesc').value.trim(), address: del ? '' : $('bAddr').value.trim(), landmark: del ? '' : $('bLandmark').value.trim(),
+    price: d ? (toEnDigits($('bPrice').value.trim()).slice(0, 20) || null) : null,
+    desc: $('bDesc').value.trim().slice(0, 160), address: bAddrVal, landmark: del ? '' : $('bLandmark').value.trim().slice(0, 120),
     lat: del ? null : Number($('bLat').value), lng: del ? null : Number($('bLng').value),
     hours: (re || del) ? [] : hours,
     items: (re || del) ? [] : items,
     status: nextStatus, updatedAt: serverTimestamp()
   };
   if (re) {
-    data.rePrice = Number($('rePrice').value.replace(/\D/g, '')) || null;
-    data.reArea = $('reArea').value.trim() || null;
-    data.reRooms = $('reRooms').value.trim() || null;
+    data.rePrice = Number(rawRePrice) || null;
+    data.reArea = toEnDigits($('reArea').value.trim()).slice(0, 20) || null;
+    data.reRooms = toEnDigits($('reRooms').value.trim()).slice(0, 20) || null;
     if (!editId || editOrigType !== 'real_estate') data.expiresAt = Date.now() + RE_DAYS * DAY_MS;
   }
   $('saveBtn').disabled = true;
@@ -3733,7 +3769,7 @@ $('bizForm').onsubmit = async e => {
 async function startEdit(b, isAdminEdit = false) {
   editId = b.id; editOrigType = b.type; editOrigStatus = b.status; adminEditing = isAdminEdit;
   editOwnerId = b.ownerId || null;
-  type = b.type; buildTypeChips(); applyType();
+  type = b.type; buildTypeChips(); applyType(); buildHours();
   $('bName').value = b.name || ''; $('bPhone').value = b.phone || b.ownerPhone || '';
   if (b.type === 'doctor') {
     const sp = b.specialty || '';
@@ -3869,6 +3905,7 @@ $('mineList').onclick = async e => {
         }
       } catch (err) {}
     }
+    resetOfferModal();
     $('oBizId').value = b.id; $('oBizName').textContent = 'للنشاط: ' + b.name; $('oBizName').dataset.name = b.name;
     showModal('offerModal'); return;
   }
@@ -4073,7 +4110,10 @@ $('adminList').onclick = async e => {
       toast(b.featured ? 'تم إلغاء التميز' : 'تم تمييز النشاط ⭐ (اضغط "نشر التحديث" عند الانتهاء)');
     }
     else if (d.approve) {
-      await updateDoc(doc(db, 'businesses', d.approve), { status: 'approved' });
+      const b = allBiz.find(x => x.id === d.approve);
+      const upd = { status: 'approved' };
+      if (isRE(b)) upd.expiresAt = Date.now() + RE_DAYS * DAY_MS;
+      await updateDoc(doc(db, 'businesses', d.approve), upd);
       await bumpBizVersion();
       await notifyOwner(d.approve, '✅ تم اعتماد نشاطك', `أصبح ظاهراً للناس في ${APP_NAME}`);
       toast('تم الاعتماد ونشر التحديث للجميع ✅');
