@@ -133,6 +133,7 @@
   --deal-in:#0b261b;
   --star0:#2e473c;
   --okTxt:#d1fae5;
+  --d:#f87171;
   --ph:#7a9386;
   --pg:linear-gradient(135deg,#188a55 0%,#0b5535 100%);
   --pglow:rgba(34,197,110,.22);
@@ -167,7 +168,7 @@ a{text-decoration:none;color:inherit}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.65)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 @keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.7)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}
-.wrap{max-width:520px;margin:0 auto;padding:10px 15px 115px;animation:fadeIn .35s ease-out}
+.wrap{max-width:520px;margin:0 auto;padding:10px 15px calc(115px + env(safe-area-inset-bottom));animation:fadeIn .35s ease-out}
 
 /* ===== الهيدر الملكي ===== */
 .hero-hdr{
@@ -423,7 +424,7 @@ a{text-decoration:none;color:inherit}
 
 /* ===== عروض اليوم ===== */
 .deals-wrap{margin:4px 0 14px}
-.deals{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.deals{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 12px;scrollbar-width:none}
 .deals::-webkit-scrollbar{display:none}
 .deal-card{
   position:relative;
@@ -483,13 +484,35 @@ a{text-decoration:none;color:inherit}
   box-shadow:0 3px 10px var(--pglow);white-space:nowrap;
 }
 
+/* ===== كروت نافذة كل عروض اليوم ===== */
+.all-deal-card{padding:14px;margin-bottom:12px;cursor:pointer}
+.all-deal-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.all-deal-badge{
+  background:var(--gg);color:#14281d;
+  font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px;
+  line-height:1.4;max-width:100%;box-shadow:0 3px 10px rgba(217,156,24,.22)
+}
+.all-deal-body{display:flex;align-items:center;gap:12px}
+.all-deal-img{
+  width:76px;height:76px;border-radius:16px;object-fit:cover;flex:none;
+  border:1.5px solid var(--b2);background:var(--row)
+}
+.all-deal-info{flex:1;min-width:0;text-align:right}
+.all-deal-biz{font-size:15.5px;font-weight:900;color:var(--txt);line-height:1.45;margin-bottom:3px;word-break:break-word}
+.all-deal-title{font-size:13.5px;font-weight:700;color:var(--p);line-height:1.5}
+:root[data-theme="dark"] .all-deal-title{color:var(--gold2)}
+.all-deal-desc{
+  font-size:12px;color:var(--txt3);line-height:1.5;margin-top:3px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+
 /* ===== كروت الأنشطة ===== */
 .card{
   background:var(--card);border:1px solid var(--b);
   border-radius:22px;padding:14px;margin-bottom:14px;
   box-shadow:var(--shadow);position:relative;transition:transform .18s;
 }
-.card:active{transform:scale(.99)}
+.card[data-open]:active,.all-deal-card:active{transform:scale(.99)}
 .card.fe{
   border:1.5px solid var(--gold);
   background:linear-gradient(125deg,#fff5cc 0%,#fffdf4 52%,#ffffff 100%);
@@ -562,6 +585,7 @@ a{text-decoration:none;color:inherit}
 .btn.s{background:var(--row);color:var(--txt2);border:1px solid var(--b2);box-shadow:none}
 :root:not([data-theme="dark"]) .btn.s{color:var(--p)}
 .btn.sm{width:auto;padding:7px 14px;font-size:12.5px;border-radius:999px;box-shadow:none}
+#myProfileCard .btn.sm{width:100%}
 .btn.d{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;box-shadow:none}
 .btn.g{background:var(--row);color:var(--txt);border:1px solid var(--b2);box-shadow:none}
 :root:not([data-theme="dark"]) .btn.g{background:var(--pg);color:#fff;border-color:transparent}
@@ -587,6 +611,7 @@ a{text-decoration:none;color:inherit}
 .join-crown-pill{
   position:absolute;top:-14px;left:50%;transform:translateX(-50%);
   white-space:nowrap;padding:4px 18px;border-radius:999px;
+  max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;
   background:var(--gg);color:#14281d;
   font-size:12px;font-weight:900;
   box-shadow:0 4px 14px rgba(217,156,24,.35);border:1px solid rgba(255,255,255,.5);
@@ -616,8 +641,8 @@ a{text-decoration:none;color:inherit}
   display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;
 }
 .type-card{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;padding:11px 4px;border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:6px;padding:11px 5px 10px;border-radius:16px;
   background:var(--card);border:1.5px solid var(--b2);
   color:var(--txt2);font-size:11px;font-weight:800;text-align:center;
   box-shadow:0 4px 12px rgba(0,0,0,.05);transition:.18s;
@@ -720,6 +745,7 @@ textarea{min-height:85px;resize:vertical}
 .badge.p{color:#b45309;background:#fef3c7;border-color:rgba(245,158,11,.35)}
 :root[data-theme="dark"] .badge.p{color:#fde047;background:rgba(250,204,21,.15)}
 .badge.r{color:#dc2626;background:#fee2e2;border-color:rgba(220,38,38,.3)}
+:root[data-theme="dark"] .badge.r{color:#fca5a5;background:rgba(220,38,38,.18);border-color:rgba(248,113,113,.38)}
 .badge.v{color:var(--v);border-color:rgba(2,132,199,.3);background:rgba(2,132,199,.1)}
 .acts-w{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--dash)}
 
@@ -731,7 +757,7 @@ textarea{min-height:85px;resize:vertical}
 .day{padding:12px 0;border-bottom:1px solid var(--dash)}
 .day-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .day-times{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--m)}
-.day-times input{padding:7px 8px;font-size:13px;border-radius:10px;width:100%}
+.day-times input{padding:7px 8px;font-size:13px;border-radius:10px;width:100%;min-width:0}
 .day-times .sub{grid-column:1/-1;font-size:11.5px;color:var(--ph);margin-top:2px}
 .tg{width:46px;height:26px;background:var(--tg);border-radius:999px;position:relative;cursor:pointer;flex:none;transition:.25s}
 .tg::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.25s}
@@ -739,7 +765,7 @@ textarea{min-height:85px;resize:vertical}
 .tg.on::after{transform:translateX(-20px);background:#fff}
 
 /* الخريطة */
-#pickMap{height:270px;border-radius:16px;margin:10px 0;border:1px solid var(--b2)}
+#pickMap{position:relative;z-index:1;isolation:isolate;height:270px;border-radius:16px;margin:10px 0;border:1px solid var(--b2)}
 #browseMapBox{position:relative;z-index:1;isolation:isolate;height:460px;border-radius:20px;margin-bottom:16px;border:1px solid var(--b2);background:#e5e7eb}
 .leaflet-container{background:#e5e7eb}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:#111}
@@ -771,7 +797,7 @@ textarea{min-height:85px;resize:vertical}
 .nav{
   position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:35;
   display:flex;justify-content:space-around;align-items:flex-end;
-  padding:8px 10px 10px;background:var(--nav);
+  padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--nav);
   border-top:1px solid var(--b2);border-radius:26px 26px 0 0;
   box-shadow:0 -8px 28px rgba(0,0,0,.14);backdrop-filter:blur(16px);
 }
@@ -789,8 +815,8 @@ textarea{min-height:85px;resize:vertical}
   width:58px;height:58px;border-radius:50%;
   background:var(--pg);color:#fff;font-size:32px;font-weight:900;
   display:flex;align-items:center;justify-content:center;margin-top:-32px;
-  box-shadow:0 8px 22px var(--pglow);
-  border:3px solid var(--gold);outline:3px solid var(--nav);padding:0;line-height:1;
+  box-shadow:0 0 0 3px var(--nav),0 8px 22px var(--pglow);
+  border:3px solid var(--gold);outline:none;padding:0;line-height:1;
 }
 .fabwrap span{color:var(--txt);font-size:11.5px;font-weight:800;margin-top:5px;white-space:nowrap}
 
@@ -798,7 +824,7 @@ textarea{min-height:85px;resize:vertical}
 .toast{position:fixed;bottom:100px;left:50%;transform:translate(-50%,20px);background:var(--toast);border:1px solid var(--gold);padding:11px 22px;border-radius:999px;font-weight:700;color:#fff;opacity:0;transition:.3s;pointer-events:none;z-index:100;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:var(--overlay);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;z-index:60}
-.sheet{background:var(--sheet);border:1px solid var(--b2);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px 20px 30px;max-height:88vh;overflow-y:auto;animation:up .3s ease;color:var(--txt)}
+.sheet{background:var(--sheet);border:1px solid var(--b2);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px 20px calc(30px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;animation:up .3s ease;color:var(--txt)}
 .rt-bar{border:1px solid var(--b);border-radius:14px;padding:12px;margin-top:14px}
 .stars{color:var(--gold);font-size:17px;letter-spacing:2px}
 .star-pick button{font-size:28px;color:var(--star0);margin-left:4px}
@@ -818,7 +844,7 @@ textarea{min-height:85px;resize:vertical}
 /* ===== شاشة الأذكار ===== */
 .az-sheet{
   background:radial-gradient(circle at 50% 0%,rgba(22,163,74,.25),transparent 52%),linear-gradient(180deg,#063521 0%,#041d12 100%);
-  border:1.5px solid rgba(250,204,21,.45);color:#f8fafc;padding:0 0 24px
+  border:1.5px solid rgba(250,204,21,.45);color:#f8fafc;padding:0 0 calc(24px + env(safe-area-inset-bottom))
 }
 .az-banner{
   position:relative;padding:14px 16px 18px;text-align:center;
@@ -1135,7 +1161,7 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
             <div class="ct" id="myProfileName">أهلاً بك</div>
             <div class="muted" id="myProfilePhone"></div>
           </div>
-          <button type="button" class="btn sm s" id="editNameBtn" style="padding:5px 11px;font-size:12px">✏️ تعديل الاسم</button>
+          <button type="button" class="btn sm s" id="editNameBtn" style="width:auto;padding:5px 11px;font-size:12px">✏️ تعديل الاسم</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
           <button type="button" class="btn sm s" id="myFavBtn">❤️ المفضلة (<span id="myFavCount">0</span>)</button>
@@ -1303,20 +1329,20 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
 <!-- كل عروض اليوم -->
 <div id="allDealsModal" class="modal hidden">
   <div class="sheet">
-    <div class="row" style="margin-bottom:12px">
+    <div class="row" style="margin-bottom:14px;align-items:center">
       <h3 class="ct">📢 كل عروض اليوم</h3>
-      <button id="closeAllDeals" style="font-size:26px;color:var(--m)">&times;</button>
+      <button id="closeAllDeals" style="font-size:26px;color:var(--m);line-height:1">&times;</button>
     </div>
     <div id="allDealsList"></div>
   </div>
 </div>
 
-<!-- إضافة عرض -->
+<!-- إضافة / تعديل عرض -->
 <div id="offerModal" class="modal hidden">
   <div class="sheet">
-    <div class="row" style="margin-bottom:12px">
-      <h3 class="ct" style="color:var(--p)">🔥 أضف عرض</h3>
-      <button id="closeOffer" style="font-size:26px;color:var(--m)">&times;</button>
+    <div class="row" style="margin-bottom:12px;align-items:center">
+      <h3 id="oModalTitle" class="ct" style="color:var(--p)">🔥 أضف عرض</h3>
+      <button id="closeOffer" style="font-size:26px;color:var(--m);line-height:1">&times;</button>
     </div>
     <p id="oBizName" class="muted" style="margin-bottom:12px"></p>
     <input type="hidden" id="oBizId">
@@ -1326,9 +1352,12 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
     <div class="field"><label>📸 صورة المنتج (اختياري)</label>
       <input id="oPhoto" type="file" accept="image/*">
       <div id="oPrev" class="photo-prev"></div>
+      <label id="oRmWrap" class="hidden" style="display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:700;color:var(--d);cursor:pointer">
+        <input type="checkbox" id="oRmPhoto"> امسح صورة العرض الحالية
+      </label>
     </div>
     <div class="field"><label>مدة العرض</label>
-      <select id="oDays"><option value="1">24 ساعة</option><option value="2">48 ساعة</option><option value="3">3 أيام</option><option value="7">أسبوع</option></select>
+      <select id="oDays"></select>
     </div>
     <button type="button" id="oSave" class="btn">إرسال العرض للمراجعة 🔥</button>
   </div>
@@ -1931,6 +1960,7 @@ async function preparePhotos(file) {
 
 let pendingFile = null, removePhotos = false, photoCache = {}, editOwnerId = null;
 let offerPhoto = null, prevPhotoUrl = null, prevOfferUrl = null;
+let editingOffer = null, removeOfferPhoto = false;
 
 $('bPhotos').onchange = e => {
   const f = e.target.files && e.target.files[0];
@@ -1953,6 +1983,7 @@ $('rmPhotos').onchange = e => {
 let me = null, profile = null, unsubs = [], guest = false, mode = 'login', pendingRegProfile = null;
 let approved = [], myBiz = [], allBiz = [], reports = [], reviews = [], notifs = [], announces = [], offers = [];
 let myStats = {}, statsLoaded = false;
+let myOffers = {}, offersLoadedMine = false;
 let loadingPage = false, deepHandled = false, dirtyBizVer = false, publicMeta = null;
 let userCount = null, type = null, items = [], browseCat = 'الكل', browseSub = 'الكل', q = '', adminQ = '';
 let moreCatsOpen = false;
@@ -2312,6 +2343,12 @@ function listenOffersAdmin() {
 }
 
 /* ---------- عروض اليوم ---------- */
+const dealTimeLbl = o => {
+  if (!o.expiresAt) return 'عرض حصري';
+  const leftH = Math.max(1, Math.ceil((o.expiresAt - Date.now()) / 3600000));
+  return leftH <= 24 ? `⏳ متبقي ${leftH} س` : `⏳ متبقي ${Math.ceil(leftH / 24)} يوم`;
+};
+
 function activeOffers() {
   const now = Date.now();
   const liveIds = new Set(approved.map(b => b.id));
@@ -2321,10 +2358,7 @@ function activeOffers() {
 function renderDeals() {
   const list = activeOffers();
   $('dealsBar').classList.toggle('hidden', !list.length);
-  $('dealsList').innerHTML = list.map(o => {
-    const leftH = o.expiresAt ? Math.max(1, Math.ceil((o.expiresAt - Date.now()) / 3600000)) : null;
-    const timeLbl = leftH == null ? 'عرض حصري' : leftH <= 24 ? `⏳ متبقي ${leftH} س` : `⏳ متبقي ${Math.ceil(leftH / 24)} يوم`;
-    return `
+  $('dealsList').innerHTML = list.map(o => `
     <div class="deal-card" data-deal="${o.id}">
       <div class="deal-media">
         ${o.image ? `<img src="${esc(o.image)}" loading="lazy" alt="">` : `<span class="deal-ph">🎁</span>`}
@@ -2336,12 +2370,11 @@ function renderDeals() {
           <div class="deal-sub">${esc(o.title || o.desc || 'عرض حصري لأهالي منوف')}</div>
         </div>
         <div class="deal-foot">
-          <span class="deal-time">${timeLbl}</span>
+          <span class="deal-time">${dealTimeLbl(o)}</span>
           <span class="deal-btn">احصل على العرض ❮</span>
         </div>
       </div>
-    </div>`;
-  }).join('');
+    </div>`).join('');
 }
 function openDealById(id) {
   const o = offers.find(x => x.id === id); if (!o) return;
@@ -2365,20 +2398,34 @@ $('dealsList').onclick = e => {
 };
 $('moreDealsBtn').onclick = () => {
   const list = activeOffers();
-  $('allDealsList').innerHTML = list.map(o => `
-    <div class="card" data-deal="${o.id}" style="cursor:pointer;padding:12px">
-      <div class="row" style="align-items:center">
-        <div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1">
-          ${o.image ? `<img src="${esc(o.image)}" style="width:58px;height:58px;border-radius:12px;object-fit:cover;flex:none" alt="">` : `<div class="biz-ico" style="width:48px;height:48px">🎁</div>`}
-          <div style="min-width:0">
-            <div class="name" style="font-size:15px">${esc(o.bizName || o.title)}</div>
-            <div class="spec">${esc(o.title || '')}</div>
-            <div class="muted" style="font-size:11.5px">${o.expiresAt ? '⏳ حتى ' + fd(o.expiresAt) : ''}</div>
-          </div>
-        </div>
-        <span style="background:#fde047;color:#111827;font-size:11.5px;font-weight:900;padding:4px 10px;border-radius:10px;flex:none">${esc(o.discount || 'عرض')}</span>
+  $('allDealsList').innerHTML = list.map(o => {
+    const bizTitle = o.bizName || o.title || 'عرض خاص';
+    const subTitle = o.bizName ? (o.title || '') : '';
+    const expStr = o.expiresAt
+      ? 'حتى ' + new Date(o.expiresAt).toLocaleString('ar-EG', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })
+      : 'لفترة محدودة';
+    return `
+    <div class="card all-deal-card" data-deal="${o.id}">
+      <div class="all-deal-top">
+        <span class="all-deal-badge">🔥 ${esc(o.discount || 'عرض خاص')}</span>
+        <span class="deal-time">${dealTimeLbl(o)}</span>
       </div>
-    </div>`).join('') || '<div class="empty">لا توجد عروض حالياً</div>';
+      <div class="all-deal-body">
+        ${o.image
+          ? `<img class="all-deal-img" src="${esc(o.image)}" loading="lazy" alt="">`
+          : `<div class="biz-ico" style="width:64px;height:64px;border-radius:16px;font-size:26px">🎁</div>`}
+        <div class="all-deal-info">
+          <div class="all-deal-biz">${esc(bizTitle)}</div>
+          ${subTitle ? `<div class="all-deal-title">${esc(subTitle)}</div>` : ''}
+          ${o.desc ? `<div class="all-deal-desc">${esc(o.desc)}</div>` : ''}
+        </div>
+      </div>
+      <div class="deal-foot" style="margin-top:10px">
+        <span class="deal-time">${esc(expStr)}</span>
+        <span class="deal-btn">احصل على العرض ❮</span>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">لا توجد عروض حالياً</div>';
   showModal('allDealsModal');
 };
 $('allDealsList').onclick = e => {
@@ -2390,49 +2437,127 @@ $('allDealsModal').onclick = e => { if (e.target.id === 'allDealsModal') closeBa
 $('closeDeal').onclick = () => closeBaseModal('dealModal');
 $('dealModal').onclick = e => { if (e.target.id === 'dealModal') closeBaseModal('dealModal'); };
 
+function fillOfferDays(allowKeep, selectedVal) {
+  const opts = [];
+  if (allowKeep) opts.push('<option value="keep">الإبقاء على المدة الحالية</option>');
+  opts.push('<option value="1">24 ساعة</option><option value="2">48 ساعة</option><option value="3">3 أيام</option><option value="7">أسبوع</option>');
+  $('oDays').innerHTML = opts.join('');
+  $('oDays').value = selectedVal || (allowKeep ? 'keep' : '1');
+}
+
 function resetOfferModal() {
+  editingOffer = null;
+  removeOfferPhoto = false;
+  $('oModalTitle').textContent = '🔥 أضف عرض';
   $('oTitle').value = '';
   $('oDiscount').value = '';
   $('oDesc').value = '';
-  $('oDays').value = '1';
+  fillOfferDays(false, '1');
   if (prevOfferUrl) { URL.revokeObjectURL(prevOfferUrl); prevOfferUrl = null; }
   offerPhoto = null;
   $('oPhoto').value = '';
   $('oPrev').innerHTML = '';
+  $('oRmPhoto').checked = false;
+  $('oRmWrap').classList.add('hidden');
+  $('oSave').textContent = profile?.role === 'admin' ? 'نشر العرض 🔥' : 'إرسال العرض للمراجعة 🔥';
 }
+
+function openOfferModal(bizId, bizName, existingOffer = null) {
+  resetOfferModal();
+  editingOffer = existingOffer;
+  $('oBizId').value = bizId;
+  $('oBizName').textContent = 'للنشاط: ' + (bizName || existingOffer?.bizName || '');
+  $('oBizName').dataset.name = bizName || existingOffer?.bizName || '';
+  if (existingOffer) {
+    $('oModalTitle').textContent = '✏️ تعديل العرض';
+    $('oTitle').value = existingOffer.title || '';
+    $('oDiscount').value = existingOffer.discount || '';
+    $('oDesc').value = existingOffer.desc || '';
+    const notExpired = !existingOffer.expiresAt || existingOffer.expiresAt > Date.now();
+    fillOfferDays(notExpired, notExpired ? 'keep' : '1');
+    if (existingOffer.image) {
+      $('oPrev').innerHTML = `<img src="${esc(existingOffer.image)}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:14px">`;
+      $('oRmWrap').classList.remove('hidden');
+    }
+    $('oSave').textContent = profile?.role === 'admin' ? 'حفظ التعديلات ✅' : 'حفظ التعديل وإرسال للمراجعة 🔥';
+  }
+  showModal('offerModal');
+}
+
 $('oPhoto').onchange = e => {
   const f = e.target.files && e.target.files[0];
   if (prevOfferUrl) { URL.revokeObjectURL(prevOfferUrl); prevOfferUrl = null; }
   if (!f || !f.type.startsWith('image/')) { offerPhoto = null; $('oPrev').innerHTML = ''; return; }
   offerPhoto = f;
+  removeOfferPhoto = false;
+  $('oRmPhoto').checked = false;
   prevOfferUrl = URL.createObjectURL(f);
   $('oPrev').innerHTML = `<img src="${prevOfferUrl}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:14px">`;
+};
+$('oRmPhoto').onchange = e => {
+  removeOfferPhoto = e.target.checked;
+  if (removeOfferPhoto) {
+    if (prevOfferUrl) { URL.revokeObjectURL(prevOfferUrl); prevOfferUrl = null; }
+    offerPhoto = null;
+    $('oPhoto').value = '';
+    $('oPrev').innerHTML = '';
+  } else if (editingOffer?.image) {
+    $('oPrev').innerHTML = `<img src="${esc(editingOffer.image)}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:14px">`;
+  }
 };
 $('closeOffer').onclick = () => { resetOfferModal(); closeBaseModal('offerModal'); };
 $('offerModal').onclick = e => { if (e.target.id === 'offerModal') { resetOfferModal(); closeBaseModal('offerModal'); } };
 $('oSave').onclick = async () => {
   const bizId = $('oBizId').value, title = $('oTitle').value.trim(), discount = $('oDiscount').value.trim();
   if (!title || !discount) return toast('اكتب عنوان العرض والخصم');
-  const days = Number($('oDays').value || 1);
+  const daysVal = $('oDays').value;
   const isAdm = profile?.role === 'admin';
+  const isEdit = !!editingOffer;
   $('oSave').disabled = true;
   try {
-    let image = null;
+    let image = (isEdit && !removeOfferPhoto && editingOffer.image) ? editingOffer.image : null;
     if (offerPhoto) { toast('جاري تجهيز الصورة...'); image = await compressImage(offerPhoto, 600, 80000, 0.8); }
-    await setDoc(doc(db, 'offers', bizId), {
-      ...(image ? { image } : {}),
-      bizId, bizName: $('oBizName').dataset.name || '',
-      title, discount, desc: $('oDesc').value.trim(),
-      expiresAt: Date.now() + days * DAY_MS,
-      status: isAdm ? 'approved' : 'pending',
-      createdAt: serverTimestamp()
-    });
-    if (isAdm) await bumpMetaFields(['offersVer']);
+    const expiresAt = (daysVal === 'keep' && isEdit && editingOffer.expiresAt)
+      ? editingOffer.expiresAt
+      : Date.now() + Number(daysVal || 1) * DAY_MS;
+
+    const nextStatus = isAdm ? (isEdit ? (editingOffer.status || 'approved') : 'approved') : 'pending';
+    const bizName = $('oBizName').dataset.name || editingOffer?.bizName || '';
+    const desc = $('oDesc').value.trim();
+
+    const payload = {
+      bizId, bizName, title, discount, desc,
+      expiresAt, status: nextStatus, updatedAt: serverTimestamp()
+    };
+    if (!isEdit) payload.createdAt = serverTimestamp();
+    if (image) payload.image = image;
+    else if (isEdit && editingOffer.image && removeOfferPhoto) payload.image = deleteField();
+
+    if (isEdit) await updateDoc(doc(db, 'offers', bizId), payload);
+    else await setDoc(doc(db, 'offers', bizId), payload);
+
+    const wasApproved = editingOffer?.status === 'approved';
+    myOffers[bizId] = {
+      id: bizId, bizId, bizName, title, discount, desc, expiresAt, status: nextStatus,
+      ...(image ? { image } : {})
+    };
+
+    if (!isAdm && wasApproved) {
+      offers = offers.filter(o => o.id !== bizId);
+      renderDeals();
+    }
+    if (isAdm || wasApproved) await bumpMetaFields(['offersVer']);
+
     resetOfferModal();
     closeBaseModal('offerModal');
-    toast(isAdm ? 'تم نشر العرض ✅' : 'تم إرسال العرض وهيظهر بعد موافقة الإدارة 🔥');
+    renderMine();
+    toast(isAdm
+      ? (isEdit ? 'تم حفظ تعديل العرض ✅' : 'تم نشر العرض ✅')
+      : (isEdit ? 'تم تعديل العرض وهيظهر بعد موافقة الإدارة 🔥' : 'تم إرسال العرض وهيظهر بعد موافقة الإدارة 🔥'));
   } catch (e) {
-    toast('تعذر إرسال العرض، تأكد إنه مفيش عرض شغّال حالياً');
+    toast(e.code === 'permission-denied'
+      ? 'لا توجد صلاحية لتعديل العرض، تأكد من قواعد Firestore'
+      : 'تعذر حفظ العرض، حاول مرة أخرى');
   } finally {
     $('oSave').disabled = false;
   }
@@ -2452,23 +2577,33 @@ function renderAdminOffers() {
       </div>
       <div class="muted">${esc(o.bizName || '')} · ${esc(o.desc || '')}</div>
       ${o.expiresAt ? `<div class="muted" style="font-size:11.5px">${expired ? 'انتهى في: ' : 'ساري حتى: '}${fd(o.expiresAt)}</div>` : ''}
-      <div style="display:flex;gap:6px;justify-content:flex-end">
+      <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">
         ${o.status !== 'approved' ? `<button class="btn sm" data-oapp="${o.id}">نشر ✅</button>` : ''}
+        <button class="btn sm s" data-oedit="${o.id}">تعديل ✏️</button>
         <button class="btn sm d" data-odel="${o.id}">حذف 🗑️</button>
       </div>
     </div>`;
   }).join('');
 }
 $('adminOffersBox').onclick = async e => {
+  const editB = e.target.closest('[data-oedit]');
+  if (editB) {
+    const o = offers.find(x => x.id === editB.dataset.oedit);
+    if (o) openOfferModal(o.bizId || o.id, o.bizName, o);
+    return;
+  }
   const appB = e.target.closest('[data-oapp]'), delB = e.target.closest('[data-odel]');
   try {
     if (appB) {
       await updateDoc(doc(db, 'offers', appB.dataset.oapp), { status: 'approved' });
+      if (myOffers[appB.dataset.oapp]) { myOffers[appB.dataset.oapp].status = 'approved'; renderMine(); }
       await bumpMetaFields(['offersVer']);
       toast('تم نشر العرض 🔥');
     }
     if (delB && confirm('حذف العرض؟')) {
       await deleteDoc(doc(db, 'offers', delB.dataset.odel));
+      delete myOffers[delB.dataset.odel];
+      renderMine();
       await bumpMetaFields(['offersVer']);
       toast('تم الحذف');
     }
@@ -2481,8 +2616,12 @@ $('delExpiredOffersBtn').onclick = async () => {
   if (!confirm(`حذف ${expired.length} عرض منتهي؟`)) return;
   try {
     const batch = writeBatch(db);
-    expired.forEach(o => batch.delete(doc(db, 'offers', o.id)));
+    expired.forEach(o => {
+      batch.delete(doc(db, 'offers', o.id));
+      delete myOffers[o.id];
+    });
     await batch.commit();
+    renderMine();
     await bumpMetaFields(['offersVer']);
     toast(`تم حذف ${expired.length} عرض منتهي 🧹`);
   } catch (err) { toast('تعذر حذف العروض المنتهية'); }
@@ -2929,6 +3068,7 @@ function goToAuth() {
 async function enterGuest() {
   guest = true; me = null; profile = null;
   myStats = {}; statsLoaded = false;
+  myOffers = {}; offersLoadedMine = false;
   $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
   $('navAdd').classList.add('hidden'); $('navMine').classList.add('hidden'); $('adminTab').classList.add('hidden'); $('bellBtn').classList.add('hidden');
   $('logoutBtn').title = 'دخول'; $('logoutBtn').textContent = '🔑';
@@ -2947,7 +3087,9 @@ $('logoutBtn').onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, async user => {
   unsubs.forEach(u => u()); unsubs = [];
-  myStats = {}; statsLoaded = false; userCount = null; publicMeta = null;
+  myStats = {}; statsLoaded = false;
+  myOffers = {}; offersLoadedMine = false;
+  userCount = null; publicMeta = null;
   if (!user) {
     if (guest) return;
     if (deepBizId && !deepHandled) { enterGuest(); return; }
@@ -2991,11 +3133,26 @@ async function loadMyStatsOnce() {
   renderMine();
 }
 
+async function loadMyOffersOnce() {
+  if (offersLoadedMine || !myBiz.length) return;
+  offersLoadedMine = true;
+  const eligible = myBiz.filter(b => b.status === 'approved' && !isRE(b));
+  await Promise.all(eligible.map(b =>
+    getDoc(doc(db, 'offers', b.id))
+      .then(s => { if (s.exists()) myOffers[b.id] = { id: s.id, ...s.data() }; else delete myOffers[b.id]; })
+      .catch(() => {})
+  ));
+  renderMine();
+}
+
 function listen() {
   unsubs.push(onSnapshot(query(collection(db, 'businesses'), where('ownerId', '==', me.uid)), s => {
     myBiz = s.docs.map(d => ({ id: d.id, ...d.data() }));
     renderMine();
-    if (currentTab === 'mine') { statsLoaded = false; loadMyStatsOnce(); }
+    if (currentTab === 'mine') {
+      statsLoaded = false; loadMyStatsOnce();
+      offersLoadedMine = false; loadMyOffersOnce();
+    }
   }));
   unsubs.push(onSnapshot(query(collection(db, 'notifications'), where('userId', '==', me.uid), limit(25)), s => {
     notifs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
@@ -3512,7 +3669,7 @@ function openModal(b) {
   $('mCartBar').classList.add('hidden');
   if (hasItems) {
     $('mItems').innerHTML = b.items.map((i, idx) => `<div class="lr">
-      <div><strong>${esc(i.name)}</strong><div style="color:var(--p);font-size:12.5px;font-weight:800">${esc(i.price)} جنيه</div></div>
+      <div style="min-width:0;flex:1"><strong>${esc(i.name)}</strong><div style="color:var(--p);font-size:12.5px;font-weight:800">${esc(i.price)} جنيه</div></div>
       ${ph && b.type !== 'doctor' ? `<div class="qty-box">
         <button type="button" class="qty-btn" data-qminus="${idx}">-</button>
         <span data-qval="${idx}" style="min-width:16px;text-align:center;font-weight:800">0</span>
@@ -3955,6 +4112,16 @@ function renderMine() {
     const re = isRE(b);
     const expired = reExpired(b);
     const daysLeft = re && b.expiresAt ? Math.ceil((b.expiresAt - Date.now()) / DAY_MS) : null;
+    const off = myOffers[b.id];
+    const offExpired = off && off.expiresAt && off.expiresAt <= Date.now();
+    const offHtml = off ? `<div class="lr" style="margin-top:8px;flex-direction:column;align-items:stretch;gap:4px">
+      <div class="row" style="align-items:center">
+        <strong style="font-size:13px">🔥 ${esc(off.title)} (${esc(off.discount)})</strong>
+        ${offExpired ? '<span class="badge r">منتهي</span>' : badge(off.status || 'pending')}
+      </div>
+      ${off.expiresAt ? `<span class="muted" style="font-size:11.5px">${offExpired ? 'انتهى في: ' : 'ساري حتى: '}${fd(off.expiresAt)}</span>` : ''}
+    </div>` : '';
+
     return `<div class="card ${b.featured ? 'fe' : ''}">
       <div class="row"><h3 class="ct">${esc(b.name)}</h3>${badge(b.status)}</div>
       ${b.type === 'delivery' ? '' : `<p class="muted" style="margin:6px 0">📍 ${esc(b.address)}</p>`}
@@ -3963,9 +4130,13 @@ function renderMine() {
         <span>👁️ ${st.views || 0} مشاهدة</span><span>📞 ${contacts} تواصل</span>
       </div>` : ''}
       ${b.status === 'rejected' && b.rejectReason ? `<p style="color:var(--d);font-size:13px;margin-bottom:6px">سبب الرفض: ${esc(b.rejectReason)}</p>` : ''}
+      ${offHtml}
       <div class="acts-w">
         ${re ? `<button class="btn sm g" data-renew="${b.id}">🔄 جدد 30 يوم</button>` : ''}
-        ${b.status === 'approved' && !re ? `<button class="btn sm" data-addoffer="${b.id}">🔥 أضف عرض</button>` : ''}
+        ${b.status === 'approved' && !re ? (off
+          ? `<button class="btn sm" data-editoffer="${b.id}">✏️ تعديل العرض</button>
+             <button class="btn sm d" data-deloffer="${b.id}">حذف العرض</button>`
+          : `<button class="btn sm" data-addoffer="${b.id}">🔥 أضف عرض</button>`) : ''}
         <button class="btn sm s" data-edit="${b.id}">تعديل ✏️</button>
         <button class="btn sm d" data-del="${b.id}">حذف 🗑️</button>
       </div>
@@ -3991,21 +4162,41 @@ $('mineList').onclick = async e => {
   }
   if (t.dataset.addoffer) {
     const b = myBiz.find(x => x.id === t.dataset.addoffer); if (!b) return;
-    if (profile?.role !== 'admin') {
-      try {
-        const snap = await getDoc(doc(db, 'offers', b.id));
-        if (snap.exists()) {
-          const o = snap.data();
-          if (o.status === 'pending') return toast('عندك عرض قيد المراجعة حالياً لهذا النشاط ⏳');
-          if (!o.expiresAt || o.expiresAt > Date.now()) {
-            return toast('عندك عرض شغّال حالياً حتى ' + fd(o.expiresAt));
-          }
-        }
-      } catch (err) {}
-    }
-    resetOfferModal();
-    $('oBizId').value = b.id; $('oBizName').textContent = 'للنشاط: ' + b.name; $('oBizName').dataset.name = b.name;
-    showModal('offerModal'); return;
+    try {
+      const snap = await getDoc(doc(db, 'offers', b.id));
+      if (snap.exists()) {
+        const o = { id: snap.id, ...snap.data() };
+        myOffers[b.id] = o;
+        renderMine();
+        return openOfferModal(b.id, b.name, o);
+      }
+    } catch (err) {}
+    return openOfferModal(b.id, b.name, null);
+  }
+  if (t.dataset.editoffer) {
+    const b = myBiz.find(x => x.id === t.dataset.editoffer); if (!b) return;
+    const o = myOffers[b.id];
+    if (o) return openOfferModal(b.id, b.name, o);
+    try {
+      const snap = await getDoc(doc(db, 'offers', b.id));
+      return openOfferModal(b.id, b.name, snap.exists() ? { id: snap.id, ...snap.data() } : null);
+    } catch (err) { return toast('تعذر تحميل العرض'); }
+  }
+  if (t.dataset.deloffer && confirm('حذف العرض الحالي نهائياً؟')) {
+    const bid = t.dataset.deloffer;
+    const wasApproved = myOffers[bid]?.status === 'approved';
+    try {
+      await deleteDoc(doc(db, 'offers', bid));
+      delete myOffers[bid];
+      if (wasApproved) {
+        offers = offers.filter(o => o.id !== bid);
+        renderDeals();
+        await bumpMetaFields(['offersVer']);
+      }
+      renderMine();
+      toast('تم حذف العرض 🗑️');
+    } catch (err) { toast('تعذر حذف العرض'); }
+    return;
   }
   if (t.dataset.edit) { const b = myBiz.find(x => x.id === t.dataset.edit); if (b) startEdit(b, false); return; }
   if (t.dataset.del && confirm('حذف النشاط نهائياً؟')) {
@@ -4016,6 +4207,7 @@ $('mineList').onclick = async e => {
       await deleteDoc(doc(db, 'offers', t.dataset.del)).catch(() => {});
       await deleteDoc(doc(db, 'businesses', t.dataset.del));
       delete photoCache[t.dataset.del];
+      delete myOffers[t.dataset.del];
       if (delBiz?.status === 'approved') {
         approved = approved.filter(x => x.id !== t.dataset.del);
         renderBrowse();
@@ -4235,6 +4427,7 @@ $('adminList').onclick = async e => {
       await deleteDoc(doc(db, 'bizPhotos', d.del)).catch(() => {});
       await deleteDoc(doc(db, 'offers', d.del)).catch(() => {});
       delete photoCache[d.del];
+      delete myOffers[d.del];
       if (wasApproved) await bumpBizVersion();
       toast('تم الحذف 🗑️');
     }
@@ -4255,6 +4448,7 @@ function switchTab(n) {
   if (n === 'mine') {
     renderProfileCard();
     loadMyStatsOnce();
+    loadMyOffersOnce();
   }
   if (n === 'admin') {
     loadReviewsOnce();
