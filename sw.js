@@ -1,8 +1,7 @@
-const CACHE = 'menouf-v3';
+const CACHE = 'menouf-v4';
 const ASSETS = [
   './',
   './index.html',
-  './privacy.html',
   './manifest.json',
   './logo.png',
   './icon-192.png',
@@ -12,7 +11,7 @@ const ASSETS = [
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => c.addAll(ASSETS))
+      .then(c => Promise.allSettled(ASSETS.map(a => c.add(a))))
       .then(() => self.skipWaiting())
   );
 });
@@ -32,32 +31,19 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            const key = (url.pathname === '/' || url.pathname === '/index.html') ? './index.html' : req;
-            caches.open(CACHE).then(c => c.put(key, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then(r => r || caches.match('./index.html') || caches.match('./')))
-    );
-    return;
-  }
-
   e.respondWith(
-    caches.match(req).then(cached => {
-      const net = fetch(req).then(res => {
+    fetch(req)
+      .then(res => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));
         }
         return res;
-      }).catch(() => cached);
-      return cached || net;
-    })
+      })
+      .catch(() =>
+        caches.match(req).then(r =>
+          r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)
+        )
+      )
   );
 });
