@@ -1230,6 +1230,10 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
       </div>
 
       <div id="trainBox" class="hidden">
+        <div class="sec" style="margin-top:4px">
+          <span class="sec-title gold-line">🚆 مواعيد القطارات</span>
+          <button type="button" id="closeTrainBtn" class="sec-more">رجوع للرئيسية ✕</button>
+        </div>
         <div class="chips" id="trainChips"></div>
         <div id="trainList"></div>
       </div>
@@ -2867,7 +2871,20 @@ function applyView() {
   $('trainBox').classList.toggle('hidden', !trainOn);
   $('browseList').classList.toggle('hidden', trainOn || mapView);
   $('browseMapBox').classList.toggle('hidden', trainOn || !mapView);
+  $('nearBar').classList.toggle('hidden', trainOn);
 }
+function exitTrainMapViews() {
+  if (!trainOn && !mapView) return;
+  trainOn = false; mapView = false;
+  $('fTrain').classList.remove('active');
+  $('fMap').classList.remove('active');
+  applyView();
+}
+$('closeTrainBtn').onclick = () => {
+  exitTrainMapViews();
+  renderBrowse();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 $('fTrain').onclick = () => {
   trainOn = !trainOn;
   $('fTrain').classList.toggle('active', trainOn);
@@ -3478,6 +3495,7 @@ function buildCats() {
   syncMoreSheet();
 }
 function selectBrowseCat(cat, sub = 'الكل') {
+  exitTrainMapViews();
   browseCat = cat; browseSub = sub;
   buildCats(); buildSubCats(); updateDynamicTools(); renderBrowse();
 }
@@ -4732,6 +4750,7 @@ $('nearAllBtn').onclick = () => {
 
 /* ---------- التنقل ---------- */
 function switchTab(n) {
+  if (n === 'browse') exitTrainMapViews();
   if (n !== 'add' && editId) cancelEdit();
   currentTab = n;
   if (n === 'mine') {
