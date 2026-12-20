@@ -3761,14 +3761,18 @@ function renderMap() {
 }
 window.openById = id => { const b = approved.find(x => x.id === id); if (b) openModal(b); };
 
+function resetBrowseFilters() {
+  exitTrainMapViews();
+  q = ''; $('searchInput').value = ''; $('clearSearch').classList.add('hidden');
+  browseCat = 'الكل'; browseSub = 'الكل';
+  onlyOpen = false; priceSort = false; only24h = false; nearMe = false; topRated = false;
+  $('fOpen').classList.remove('active'); $('fPriceSort').classList.remove('active');
+  $('f24h').classList.remove('active'); $('fNear').classList.remove('active'); $('fTopRated').classList.remove('active');
+  buildCats(); buildSubCats(); updateDynamicTools(); renderBrowse();
+}
 $('browseList').onclick = e => {
   if (e.target.closest('#resetBrowseFilters')) {
-    q = ''; $('searchInput').value = ''; $('clearSearch').classList.add('hidden');
-    browseCat = 'الكل'; browseSub = 'الكل';
-    onlyOpen = false; priceSort = false; only24h = false; nearMe = false; topRated = false;
-    $('fOpen').classList.remove('active'); $('fPriceSort').classList.remove('active');
-    $('f24h').classList.remove('active'); $('fNear').classList.remove('active'); $('fTopRated').classList.remove('active');
-    buildCats(); buildSubCats(); updateDynamicTools(); renderBrowse();
+    resetBrowseFilters();
     return;
   }
   const wa = e.target.closest('[data-track-wa]');
@@ -4766,7 +4770,11 @@ function switchTab(n) {
   document.querySelectorAll('.nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === n));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-document.querySelector('.nav').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) switchTab(b.dataset.tab); };
+document.querySelector('.nav').onclick = e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  if (b.dataset.tab === 'browse') resetBrowseFilters();
+  switchTab(b.dataset.tab);
+};
 </script>
 </body>
 </html>
