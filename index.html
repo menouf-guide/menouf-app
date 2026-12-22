@@ -1721,6 +1721,7 @@ function cairoNow() {
 /* ---------- إدارة النوافذ وزر الرجوع في الموبايل ---------- */
 const BASE_MODALS = ['bizModal', 'dealModal', 'allDealsModal', 'offerModal', 'notifModal', 'emergencyModal', 'azkarModal', 'moreModal'];
 let skipPop = 0;
+let dealFromAllDeals = false; /* العرض اتفتح من قائمة كل العروض؟ الإغلاق يرجع لها */
 
 function showModal(id) {
   BASE_MODALS.forEach(m => { if (m !== id) $(m).classList.add('hidden'); });
@@ -1781,6 +1782,14 @@ window.addEventListener('popstate', () => {
   }
   const modalIsOpen = BASE_MODALS.some(m => !$(m).classList.contains('hidden'));
   if (modalIsOpen) {
+    /* عرض مفتوح من قائمة كل العروض: الرجوع يرجع للقائمة، والرجوع اللي بعده يقفلها */
+    if (dealFromAllDeals && !$('dealModal').classList.contains('hidden')) {
+      dealFromAllDeals = false;
+      $('dealModal').classList.add('hidden');
+      $('allDealsModal').classList.remove('hidden');
+      try { history.pushState({ modalOpen: true }, ''); } catch (e) {}
+      return;
+    }
     BASE_MODALS.forEach(m => $(m).classList.add('hidden'));
     return;
   }
@@ -2629,8 +2638,9 @@ function renderDeals() {
       </div>
     </div>`).join('');
 }
-function openDealById(id) {
+function openDealById(id, fromAllDeals) {
   const o = offers.find(x => x.id === id); if (!o) return;
+  dealFromAllDeals = !!fromAllDeals;
   $('dTitle').textContent = o.title;
   $('dBizName').textContent = '🏪 ' + (o.bizName || '');
   $('dDiscount').textContent = o.discount || 'عرض خاص';
@@ -2648,6 +2658,7 @@ function openDealById(id) {
   };
   $('dCallBtn').onclick = () => { location.href = 'tel:' + ph; };
   $('dGoBiz').onclick = () => {
+    dealFromAllDeals = false;
     if (biz) openModal(biz);
     else { closeBaseModal('dealModal'); toast('النشاط غير متاح حالياً'); }
   };
@@ -2655,7 +2666,7 @@ function openDealById(id) {
 }
 $('dImg').onclick = () => { if ($('dImg').src) openImgZoom($('dImg').src); };
 $('dealsList').onclick = e => {
-  const el = e.target.closest('[data-deal]'); if (el) openDealById(el.dataset.deal);
+  const el = e.target.closest('[data-deal]'); if (el) openDealById(el.dataset.deal, false);
 };
 $('moreDealsBtn').onclick = () => {
   const list = activeOffers();
@@ -2691,12 +2702,18 @@ $('moreDealsBtn').onclick = () => {
 };
 $('allDealsList').onclick = e => {
   const el = e.target.closest('[data-deal]'); if (!el) return;
-  openDealById(el.dataset.deal);
+  openDealById(el.dataset.deal, true);
 };
-$('closeAllDeals').onclick = () => closeBaseModal('allDealsModal');
-$('allDealsModal').onclick = e => { if (e.target.id === 'allDealsModal') closeBaseModal('allDealsModal'); };
-$('closeDeal').onclick = () => closeBaseModal('dealModal');
-$('dealModal').onclick = e => { if (e.target.id === 'dealModal') closeBaseModal('dealModal'); };
+$('closeAllDeals').onclick = () => { dealFromAllDeals = false; closeBaseModal('allDealsModal'); };
+$('allDealsModal').onclick = e => { if (e.target.id === 'allDealsModal') { dealFromAllDeals = false; closeBaseModal('allDealsModal'); } };
+/* إغلاق عرض اتفتح من قائمة كل العروض يرجع للقائمة عشان يكمل تصفح،
+   وعرض شريط الرئيسية يقفل للرئيسية زي ما هو */
+function closeDealModal() {
+  if (dealFromAllDeals) { dealFromAllDeals = false; showModal('allDealsModal'); }
+  else closeBaseModal('dealModal');
+}
+$('closeDeal').onclick = closeDealModal;
+$('dealModal').onclick = e => { if (e.target.id === 'dealModal') closeDealModal(); };
 
 function fillOfferDays(allowKeep, selectedVal) {
   const opts = [];
