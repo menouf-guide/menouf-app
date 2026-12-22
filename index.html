@@ -1026,6 +1026,12 @@ body{background:var(--bg)}
 .deal-time{font-size:11.5px;font-weight:900;color:#8a6108}
 :root[data-theme="dark"] .deal-time{color:var(--gold2)}
 .deal-btn{background:linear-gradient(90deg,#0d8a54,#075c3a);color:#fff;border:0;padding:6px 14px;font-size:12px;box-shadow:0 4px 12px rgba(7,92,58,.3)}
+.d-wa{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(90deg,#1eb85c,#128c4a);box-shadow:0 10px 22px rgba(18,140,74,.35)}
+.d-row{display:flex;gap:10px;margin-top:10px}
+.d-row button{flex:1;border-radius:14px;padding:12px;font-size:14.5px;font-weight:900;white-space:nowrap}
+.d-call{border:0;color:#fff;background:linear-gradient(90deg,#0d8a54,#075c3a)}
+.d-page{border:1.5px solid #e3d5a8;background:#fdf3d3;color:#8a6108}
+:root[data-theme="dark"] .d-page{background:rgba(240,195,81,.14);color:var(--gold2);border-color:rgba(240,195,81,.45)}
 
 /* شريط الأنشطة القريبة */
 .nearbar{display:flex;align-items:center;justify-content:space-between;gap:6px;
@@ -1533,7 +1539,11 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
     <div id="dDiscount" style="display:inline-block;background:#fde047;color:#111827;padding:4px 12px;border-radius:999px;font-weight:900;font-size:13px;margin-bottom:10px"></div>
     <p id="dDesc" style="color:var(--txt2);margin-bottom:12px;line-height:1.8"></p>
     <p id="dExp" class="muted" style="margin-bottom:14px"></p>
-    <button type="button" id="dGoBiz" class="btn">📍 فتح صفحة النشاط</button>
+    <button type="button" id="dWaBtn" class="d-wa">💬 اطلب العرض واتساب</button>
+    <div class="d-row">
+      <button type="button" id="dCallBtn" class="d-call">📞 اتصال</button>
+      <button type="button" id="dGoBiz" class="d-page">📍 صفحة النشاط</button>
+    </div>
   </div>
 </div>
 
@@ -2628,9 +2638,17 @@ function openDealById(id) {
   $('dExp').textContent = o.expiresAt ? '⏳ ساري حتى: ' + fd(o.expiresAt) : '';
   if (o.image) { $('dImg').src = o.image; $('dImg').classList.remove('hidden'); }
   else { $('dImg').src = ''; $('dImg').classList.add('hidden'); }
+  const biz = approved.find(x => x.id === o.bizId);
+  const ph = cleanPhone(biz?.phone || biz?.ownerPhone || '');
+  $('dWaBtn').classList.toggle('hidden', !ph);
+  $('dCallBtn').classList.toggle('hidden', !ph);
+  $('dWaBtn').onclick = () => {
+    const msg = `مرحباً ${o.bizName || biz?.name || ''} 👋\nعايز أطلب عرض: ${o.title || ''}${o.discount ? `\n(${o.discount}) 🔥` : ''}\nشفته على تطبيق ${APP_NAME} 📍\nالاسم: \nالعنوان: `;
+    window.open(`https://wa.me/2${ph}?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+  $('dCallBtn').onclick = () => { location.href = 'tel:' + ph; };
   $('dGoBiz').onclick = () => {
-    const b = approved.find(x => x.id === o.bizId);
-    if (b) openModal(b);
+    if (biz) openModal(biz);
     else { closeBaseModal('dealModal'); toast('النشاط غير متاح حالياً'); }
   };
   showModal('dealModal');
