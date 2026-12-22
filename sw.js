@@ -1,4 +1,4 @@
-const CACHE = 'menouf-v12';
+const CACHE = 'menouf-v13';
 const ASSETS = [
   './',
   './index.html',

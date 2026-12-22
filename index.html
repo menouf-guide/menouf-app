@@ -4774,13 +4774,7 @@ $('moreModal').onclick = e => {
 };
 $('dealsNavBtn').onclick = () => {
   switchTab('browse');
-  setTimeout(() => {
-    if (!$('dealsBar').classList.contains('hidden')) {
-      $('dealsBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      $('moreDealsBtn').click();
-    }
-  }, 120);
+  $('moreDealsBtn').click();
 };
 $('nearAllBtn').onclick = () => {
   selectBrowseCat('الكل');
