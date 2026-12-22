@@ -1780,6 +1780,14 @@ window.addEventListener('popstate', () => {
     hideExitConfirm();
     return;
   }
+  /* رجوع الموبايل يفكّ عرض القطارات/الخريطة أو قسم/فلتر مختار الأول،
+     بدل ما يطلب تأكيد الخروج والواجهة لسه محبوسة في العرض ده */
+  if (currentTab === 'browse' && (trainOn || mapView || browseCat !== 'الكل' || browseSub !== 'الكل' ||
+      q || onlyOpen || only24h || priceSort || nearMe || topRated)) {
+    resetBrowseFilters();
+    pushExitGuard();
+    return;
+  }
   showExitConfirm();
 });
 
