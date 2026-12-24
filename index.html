@@ -4068,7 +4068,7 @@ function renderBrowse() {
           <div class="info">
             ${b.price && isDoc ? `<div>💰 الكشف: ${esc(b.price)} جنيه</div>` : ''}
             ${del ? '' : `<div>📍 ${esc(b.address)}${b.landmark ? ' · ' + esc(b.landmark) : ''}</div>`}
-            ${del && b.km != null ? `<div>🛵 توصيل تقريبي: ${Math.max(10, Math.round(10 + b.km * 5))} جنيه (${fmtDist(b.km)})</div>` : ''}
+            ${del ? `<div>🛵 سعر التوصيل يحدده المندوب حسب المسافة${b.km != null ? ' (' + fmtDist(b.km) + ')' : ''} — اسأله واتساب</div>` : ''}
             <div class="tags">
               ${rt.n ? `<span class="rt">⭐ ${rt.avg.toFixed(1)} (${rt.n} تقييم)</span>` : ''}
               ${b.km != null ? `<span class="dist">🚗 ${fmtDist(b.km)}</span>` : ''}
