@@ -1026,6 +1026,12 @@ body{background:var(--bg)}
 .deal-time{font-size:11.5px;font-weight:900;color:#8a6108}
 :root[data-theme="dark"] .deal-time{color:var(--gold2)}
 .deal-btn{background:linear-gradient(90deg,#0d8a54,#075c3a);color:#fff;border:0;padding:6px 14px;font-size:12px;box-shadow:0 4px 12px rgba(7,92,58,.3)}
+.pharm-quick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 2px;border:0;border-radius:16px;padding:14px;font-size:15.5px;font-weight:900;color:#fff;background:linear-gradient(90deg,#0e7490,#155e75);box-shadow:0 10px 22px rgba(14,116,144,.32)}
+.pharm-quick:active{transform:scale(.98)}
+.ending-strip{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.ending-strip::-webkit-scrollbar{display:none}
+.ending-chip{flex:none;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#b91c1c,#dc2626);color:#fff;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:900;box-shadow:0 8px 18px rgba(185,28,28,.32);cursor:pointer}
+.ending-chip .cd{background:rgba(255,255,255,.22);border-radius:999px;padding:2px 9px;font-size:11.5px}
 .card2{padding:0;overflow:hidden}
 .card2-media{position:relative;height:168px;background:#e8e0c8}
 .card2-media img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1253,6 +1259,8 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
         </button>
       </div>
 
+      <button type="button" id="pharmQuickBtn" class="pharm-quick">💊 أقرب صيدلية مفتوحة دلوقتي</button>
+
       <!-- التصنيفات (شبكة 4×2 + المزيد) -->
       <div class="cats" id="catChips"></div>
       <div class="chips hidden" id="subCatChips" style="margin-top:2px;margin-bottom:6px"></div>
@@ -1274,6 +1282,7 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
           <span class="sec-title gold-line">🔥 عروض اليوم</span>
           <button type="button" id="moreDealsBtn" class="sec-more">المزيد ‹</button>
         </div>
+        <div class="ending-strip hidden" id="endingStrip"></div>
         <div class="deals" id="dealsList"></div>
       </div>
 
@@ -2670,6 +2679,14 @@ function activeOffers() {
 function renderDeals() {
   const list = activeOffers();
   $('dealsBar').classList.toggle('hidden', !list.length);
+  const ending = list.filter(o => o.expiresAt && o.expiresAt - Date.now() <= 86400000)
+    .sort((a, b) => a.expiresAt - b.expiresAt);
+  const strip = $('endingStrip');
+  strip.classList.toggle('hidden', !ending.length);
+  strip.innerHTML = ending.map(o => {
+    const leftH = Math.max(1, Math.ceil((o.expiresAt - Date.now()) / 3600000));
+    return `<span class="ending-chip" data-deal="${o.id}">🔥 بينتهي النهاردة: ${esc(o.bizName || o.title || 'عرض')} <span class="cd">⏳ فاضل ${leftH} س</span></span>`;
+  }).join('');
   $('dealsList').innerHTML = list.map(o => `
     <div class="deal-card" data-deal="${o.id}">
       <div class="deal-media">
@@ -2717,6 +2734,17 @@ function openDealById(id, fromAllDeals) {
 $('dImg').onclick = () => { if ($('dImg').src) openImgZoom($('dImg').src); };
 $('dealsList').onclick = e => {
   const el = e.target.closest('[data-deal]'); if (el) openDealById(el.dataset.deal, false);
+};
+$('endingStrip').onclick = e => {
+  const el = e.target.closest('[data-deal]'); if (el) openDealById(el.dataset.deal, false);
+};
+$('pharmQuickBtn').onclick = () => {
+  selectBrowseCat('صيدليات');
+  if (!onlyOpen) $('fOpen').click();
+  setTimeout(() => {
+    $('nearBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!filtered().length) toast('مفيش صيدلية مفتوحة دلوقتي، جرب صيدليات 24 ساعة من كل الأقسام');
+  }, 80);
 };
 $('moreDealsBtn').onclick = () => {
   const list = activeOffers();
