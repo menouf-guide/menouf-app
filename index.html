@@ -26,7 +26,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -154,7 +154,7 @@
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{
-  font-family:Cairo,system-ui,sans-serif;
+  font-family:Tajawal,system-ui,sans-serif;
   background:radial-gradient(circle at 50% 0%,var(--bgGlow),transparent 52%),var(--bg);
   color:var(--txt);
   min-height:100vh;
@@ -786,7 +786,7 @@ textarea{min-height:85px;resize:vertical}
 .map-pin.shop{border-color:#f59e0b}
 .map-pin.srv{border-color:#16a34a}
 .map-pin.re{border-color:#9333ea}
-.map-locate{background:#fff;color:#0b6641;border:1px solid rgba(11,102,65,.25);border-radius:999px;padding:8px 14px;font-family:Cairo,system-ui,sans-serif;font-size:13px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;align-items:center;gap:5px;cursor:pointer}
+.map-locate{background:#fff;color:#0b6641;border:1px solid rgba(11,102,65,.25);border-radius:999px;padding:8px 14px;font-family:Tajawal,system-ui,sans-serif;font-size:13px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;align-items:center;gap:5px;cursor:pointer}
 .user-dot{width:16px;height:16px;border-radius:50%;background:#0284c7;border:3px solid #fff;box-shadow:0 0 0 6px rgba(2,132,199,.35)}
 
 .lr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--b);border-radius:12px;margin-bottom:6px;background:var(--row);font-size:14px;color:var(--txt)}
@@ -1098,6 +1098,7 @@ html.bigfont .ib{width:36px;height:36px;font-size:17px}
 .rate-stars{display:flex;gap:6px;margin-top:10px}
 .rate-stars button{flex:1;border:1.5px solid #e8d28f;background:#fbf3da;border-radius:13px;padding:10px 0;font-size:19px}
 .rate-ask .later{margin-top:9px;width:100%;border:0;background:none;color:var(--txt2);font-weight:800;font-size:13px}
+h1,h2,h3,.hero-title h1,.name,.sec-title,.nearbar h2,.deal-title,.auth-hero h2,.sheet-head h3{font-family:Changa,Tajawal,sans-serif}
 .biz-share{margin-top:14px;border:1.5px dashed #d9c27a;border-radius:18px;padding:14px;background:#fffaf0}
 :root[data-theme="dark"] .biz-share{background:rgba(240,195,81,.07)}
 .biz-share h4{margin:0 0 4px;font-size:15px;color:var(--txt)}
@@ -4110,7 +4111,7 @@ function drawUserOnMap() {
   if (!bMap || !userPos) return;
   const uIcon = L.divIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
   if (userMapMarker) userMapMarker.setLatLng([userPos.lat, userPos.lng]);
-  else userMapMarker = L.marker([userPos.lat, userPos.lng], { icon: uIcon }).addTo(bMap).bindPopup('<div style="font-family:Cairo;font-weight:700">أنت هنا 📍</div>');
+  else userMapMarker = L.marker([userPos.lat, userPos.lng], { icon: uIcon }).addTo(bMap).bindPopup('<div style="font-family:Tajawal;font-weight:700">أنت هنا 📍</div>');
 }
 function locateOnMap() {
   if (!navigator.geolocation) return toast('المتصفح لا يدعم تحديد الموقع');
@@ -4152,7 +4153,7 @@ function renderMap() {
     });
     const m = L.marker([b.lat, b.lng], { icon }).addTo(bMap);
     const sub = b.type === 'doctor' ? b.specialty : b.category;
-    m.bindPopup(`<div style="font-family:Cairo;text-align:right;min-width:140px">
+    m.bindPopup(`<div style="font-family:Tajawal;text-align:right;min-width:140px">
       <strong>${esc(b.name)}</strong><br>
       <small style="color:#555">${esc(sub || '')}${isRE(b) ? '' : ' · ' + (isOpen(b.hours) ? '🟢 مفتوح' : '⚪ مغلق')}</small><br>
       <button style="margin-top:6px;background:#0c5d3f;color:#fff;border:0;padding:4px 10px;border-radius:99px;font-weight:700;cursor:pointer" onclick="window.openById('${esc(b.id)}')">التفاصيل</button>
@@ -4315,12 +4316,12 @@ function downloadQrPoster(b, url) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = '#f4c542'; ctx.lineWidth = 14; ctx.strokeRect(14, 14, W - 28, H - 28);
   ctx.textAlign = 'center'; ctx.direction = 'rtl';
-  ctx.fillStyle = '#fff'; ctx.font = '900 64px Cairo, sans-serif';
+  ctx.fillStyle = '#fff'; ctx.font = '900 64px Changa, sans-serif';
   ctx.fillText('منوف 360 📍', W / 2, 130);
-  ctx.font = '900 56px Cairo, sans-serif';
+  ctx.font = '900 56px Changa, sans-serif';
   const name = b.name || '';
   ctx.fillText(name.length > 34 ? name.slice(0, 34) + '…' : name, W / 2, 225);
-  ctx.fillStyle = '#ffe9a8'; ctx.font = '800 40px Cairo, sans-serif';
+  ctx.fillStyle = '#ffe9a8'; ctx.font = '800 40px Changa, sans-serif';
   ctx.fillText(b.type === 'delivery' ? 'اطلب واتساب • اتصال' : 'اطلب واتساب • اتصال • موقع المكان', W / 2, 295);
   const qrSize = 560, qx = (W - qrSize) / 2, qy = 350;
   ctx.fillStyle = '#fff';
@@ -4328,9 +4329,9 @@ function downloadQrPoster(b, url) {
   const tmp = document.createElement('canvas');
   drawQr(tmp, url, qrSize);
   ctx.drawImage(tmp, qx, qy);
-  ctx.fillStyle = '#fff'; ctx.font = '900 52px Cairo, sans-serif';
+  ctx.fillStyle = '#fff'; ctx.font = '900 52px Changa, sans-serif';
   ctx.fillText('📷 صوّر الكود بكاميرا موبايلك', W / 2, qy + qrSize + 150);
-  ctx.fillStyle = '#d8f3e2'; ctx.font = '700 40px Cairo, sans-serif';
+  ctx.fillStyle = '#d8f3e2'; ctx.font = '700 40px Changa, sans-serif';
   ctx.fillText('وهتفتح صفحة النشاط على طول', W / 2, qy + qrSize + 220);
   const a = document.createElement('a');
   a.download = 'menouf360-qr-' + b.id + '.png';
