@@ -1086,7 +1086,8 @@ html.bigfont .spec,html.bigfont .info,html.bigfont .addr{font-size:16px}
 html.bigfont .biz-btns .btn{font-size:16.5px;padding:15px 4px}
 html.bigfont .cat-card b,html.bigfont .q b{font-size:17px}
 html.bigfont input,html.bigfont .quick-chips button{font-size:16px}
-html.bigfont .ib{width:44px;height:44px;font-size:20px}
+html.bigfont .ib{width:36px;height:36px;font-size:17px}
+@media(max-width:410px){html.bigfont .ib{width:32px;height:32px;font-size:15px}html.bigfont .hact{gap:3px}html.bigfont .weather-chip{padding:4px 8px}html.bigfont .weather-chip small{display:none}}
 .fav-offers{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
 .fav-offers::-webkit-scrollbar{display:none}
 .fav-chip{flex:none;display:flex;align-items:center;gap:8px;background:#fff1f2;border:1.5px solid #fecdd3;color:#9f1239;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:900;cursor:pointer}
@@ -2773,6 +2774,7 @@ function renderDeals() {
     const leftH = Math.max(1, Math.ceil((o.expiresAt - Date.now()) / 3600000));
     return `<span class="ending-chip" data-deal="${o.id}">🔥 بينتهي النهاردة: ${esc(o.bizName || o.title || 'عرض')} <span class="cd">⏳ فاضل ${leftH} س</span></span>`;
   }).join('');
+  updateHomeStats();
   $('dealsList').innerHTML = list.map(o => `
     <div class="deal-card" data-deal="${o.id}">
       <div class="deal-media">
@@ -2857,10 +2859,22 @@ function updateHomeStats() {
 $('pharmQuickBtn').onclick = () => {
   selectBrowseCat('صيدليات');
   if (!onlyOpen) $('fOpen').click();
-  setTimeout(() => {
-    $('nearBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (!filtered().length) toast('مفيش صيدلية مفتوحة دلوقتي، جرب صيدليات 24 ساعة من كل الأقسام');
-  }, 80);
+  const done = () => {
+    renderBrowse();
+    setTimeout(() => {
+      $('nearBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!filtered().length) toast('مفيش صيدلية مفتوحة دلوقتي، جرب صيدليات 24 ساعة من كل الأقسام');
+    }, 80);
+  };
+  if (userPos) { nearMe = true; $('fNear').classList.add('active'); return done(); }
+  toast('جاري تحديد موقعك عشان نرتب الأقرب... 📍');
+  navigator.geolocation.getCurrentPosition(p => {
+    userPos = { lat: p.coords.latitude, lng: p.coords.longitude };
+    nearMe = true; $('fNear').classList.add('active');
+    if (topRated) { topRated = false; $('fTopRated').classList.remove('active'); }
+    done();
+  }, () => { toast('فعّل الموقع عشان نرتب الأقرب — دي الصيدليات المفتوحة دلوقتي'); done(); },
+  { enableHighAccuracy: true, timeout: 8000 });
 };
 $('moreDealsBtn').onclick = () => {
   const list = activeOffers();
@@ -4282,6 +4296,7 @@ function renderBizShare(b) {
   const url = bizUrl(b);
   $('mBizLink').textContent = url.replace(/^https?:\/\//, '');
   $('mPosterName').textContent = b.name || '';
+  document.querySelector('.qr-poster .psub').textContent = b.type === 'delivery' ? 'اطلب واتساب • اتصال' : 'اطلب واتساب • اتصال • موقع المكان';
   try { drawQr($('mQrCanvas'), url, 190); } catch (e) {}
   $('mCopyLink').onclick = async () => {
     try { await navigator.clipboard.writeText(url); toast('اتنسخ الرابط ✅'); }
@@ -4306,7 +4321,7 @@ function downloadQrPoster(b, url) {
   const name = b.name || '';
   ctx.fillText(name.length > 34 ? name.slice(0, 34) + '…' : name, W / 2, 225);
   ctx.fillStyle = '#ffe9a8'; ctx.font = '800 40px Cairo, sans-serif';
-  ctx.fillText('اطلب واتساب • اتصال • موقع المكان', W / 2, 295);
+  ctx.fillText(b.type === 'delivery' ? 'اطلب واتساب • اتصال' : 'اطلب واتساب • اتصال • موقع المكان', W / 2, 295);
   const qrSize = 560, qx = (W - qrSize) / 2, qy = 350;
   ctx.fillStyle = '#fff';
   ctx.beginPath(); ctx.roundRect(qx - 36, qy - 36, qrSize + 72, qrSize + 72, 44); ctx.fill();
@@ -4398,7 +4413,7 @@ function openModal(b) {
 
   $('mActs').innerHTML = `
     ${ph ? `<a class="btn wa" target="_blank" href="${waBizUrl(b, ph)}" data-track-wa="${b.id}">💬 واتساب</a><a class="btn" href="tel:${ph}" data-track-call="${b.id}">📞 اتصال</a>` : ''}
-    ${b.lat ? `<a class="btn s" style="grid-column:span 2" target="_blank" href="https://www.google.com/maps?q=${b.lat},${b.lng}">📍 فتح في خرائط جوجل</a>` : ''}
+    ${b.lat && !del ? `<a class="btn s" style="grid-column:span 2" target="_blank" href="https://www.google.com/maps?q=${b.lat},${b.lng}">📍 فتح في خرائط جوجل</a>` : ''}
     ${isOwner ? '' : '<button class="btn s" data-report style="grid-column:span 2">⚠️ إبلاغ عن خطأ في البيانات</button>'}`;
   renderRatings(b);
   renderBizShare(b);
