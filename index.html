@@ -1033,10 +1033,6 @@ body{background:var(--bg)}
 .quick-chips button{flex:none;border:1.5px solid #e3d5a8;background:#fffdf7;color:#075c3a;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900}
 :root[data-theme="dark"] .quick-chips button{background:rgba(240,195,81,.1);color:var(--gold2);border-color:rgba(240,195,81,.4)}
 .home-stats{text-align:center;color:var(--txt2);font-size:12.5px;font-weight:800;margin:8px 0 0}
-.home-row{display:flex;gap:9px;margin-top:9px}
-.home-row button{flex:1;border:0;border-radius:16px;padding:13px 4px;font-size:14px;font-weight:900;color:#fff;white-space:nowrap}
-.share-app{background:linear-gradient(90deg,#7c3aed,#5b21b6);box-shadow:0 10px 22px rgba(124,58,237,.3)}
-.emerg-quick{background:linear-gradient(90deg,#b91c1c,#991b1b);box-shadow:0 10px 22px rgba(185,28,28,.3)}
 .recent-wrap{margin:14px 0 0}
 .recent-wrap h4{margin:0 2px 8px;font-size:14px;color:var(--txt)}
 .recent-strip{display:flex;gap:9px;overflow-x:auto;padding:2px;scrollbar-width:none}
@@ -1064,6 +1060,18 @@ body{background:var(--bg)}
 .card2-btns .btn{flex:1;border-radius:14px;padding:13px 4px;font-size:14.5px;white-space:nowrap;text-align:center}
 .card2-btns .btn.wa{flex:1.35;background:linear-gradient(90deg,#1eb85c,#128c4a);box-shadow:0 8px 18px rgba(18,140,74,.3)}
 .card2-btns .btn.call{background:linear-gradient(90deg,#0d8a54,#075c3a);color:#fff}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes waShine{0%,55%{left:-60%}85%,100%{left:130%}}
+@keyframes favPop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+#browseList .card{animation:cardIn .5s ease both}
+.biz-btns{gap:9px;margin-top:13px}
+.biz-btns .btn{position:relative;overflow:hidden;border-radius:15px;padding:12px 4px;font-size:13.5px;white-space:nowrap;transition:transform .15s ease}
+.biz-btns .btn:active{transform:scale(.95)}
+.biz-btns .btn.wa{flex:1.4;background:linear-gradient(135deg,#0e6b43,#083f27);color:#fdf6dd;box-shadow:0 10px 20px rgba(8,63,39,.32),inset 0 1px 0 rgba(255,255,255,.25)}
+.biz-btns .btn.wa::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent);transform:skewX(-18deg);animation:waShine 3.6s ease-in-out infinite}
+.biz-btns .btn.call{background:#fffdf7;color:#0a5c38;border:1.5px solid #cfe3d4;box-shadow:0 6px 16px rgba(23,48,31,.08)}
+:root[data-theme="dark"] .biz-btns .btn.call{background:rgba(34,197,110,.1);color:#6ee7b7;border-color:rgba(52,211,153,.4)}
+.fav.pop{animation:favPop .45s ease}
 .biz-share{margin-top:14px;border:1.5px dashed #d9c27a;border-radius:18px;padding:14px;background:#fffaf0}
 :root[data-theme="dark"] .biz-share{background:rgba(240,195,81,.07)}
 .biz-share h4{margin:0 0 4px;font-size:15px;color:var(--txt)}
@@ -1289,10 +1297,6 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
       </div>
 
       <button type="button" id="pharmQuickBtn" class="pharm-quick">💊 أقرب صيدلية مفتوحة دلوقتي</button>
-      <div class="home-row">
-        <button type="button" id="shareAppBtn" class="share-app">📤 شارك التطبيق مع صحابك</button>
-        <button type="button" id="emergQuickBtn" class="emerg-quick">🚨 أرقام الطوارئ</button>
-      </div>
 
       <!-- التصنيفات (شبكة 4×2 + المزيد) -->
       <div class="cats" id="catChips"></div>
@@ -2783,13 +2787,6 @@ $('quickChips').onclick = e => {
   renderBrowse();
   setTimeout(() => $('nearBar').scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
 };
-$('shareAppBtn').onclick = async () => {
-  const url = location.origin + location.pathname;
-  const text = `📍 تطبيق ${APP_NAME} — دليلك في منوف: دكاترة، صيدليات، محلات، خدمات، عقارات وعروض ومواعيد قطارات في مكان واحد:\n`;
-  if (navigator.share) { try { await navigator.share({ title: APP_NAME, text, url }); } catch (e) {} }
-  else window.open(`https://wa.me/?text=${encodeURIComponent(text + url)}`, '_blank');
-};
-$('emergQuickBtn').onclick = () => showModal('emergencyModal');
 function renderRecent() {
   let ids = [];
   try { ids = JSON.parse(localStorage.getItem('menouf_recent') || '[]'); } catch (e) {}
@@ -3852,7 +3849,7 @@ function renderBrowse() {
   const list = filtered();
   $('countLabel').textContent = list.length ? `(${list.length} نشاط)` : '';
   if (mapView) renderMap();
-  const cards = list.map(b => {
+  const cards = list.map((b, idx) => {
     const re = isRE(b);
     const del = b.type === 'delivery';
     const open = !re && !del && isOpen(b.hours), ph = cleanPhone(b.phone || b.ownerPhone), fav = favs.includes(b.id);
@@ -3881,28 +3878,39 @@ function renderBrowse() {
         ${b.reArea ? `<span>📐 ${esc(b.reArea)} م²</span>` : ''}
         ${b.reRooms ? `<span>🛏️ ${esc(b.reRooms)} غرف</span>` : ''}
       </div>` : '';
-    return `<div class="card card2 ${b.featured ? 'fe' : ''}" data-open="${b.id}" style="cursor:pointer">
-      <div class="card2-media">
-        <img src="${esc(cover)}" loading="lazy" alt="" onerror="this.src='${catImg}'">
-        <div class="card2-badges">
+    return `<div class="card ${b.featured ? 'fe' : ''}" data-open="${b.id}" style="cursor:pointer;animation-delay:${Math.min(idx,8)*60}ms">
+      <div class="card-meta-top">
+        <div class="card-badges-top">
           ${b.featured ? `<span class="fe-pill">👑 ${feLbl}</span>` : ''}
           ${re || del ? '' : `<span class="badge ${open ? 'ok' : ''}">${open ? '<span class="dot"></span> مفتوح الآن' : '⚪ مغلق'}</span>`}
           ${b.verified ? '<span class="badge v">✓ موثق</span>' : ''}
         </div>
         <button class="fav" data-fav="${b.id}">${fav ? '❤️' : '🤍'}</button>
-        ${rt.n ? `<span class="card2-rate">⭐ ${rt.avg.toFixed(1)} (${rt.n} تقييم)</span>` : ''}
-        ${b.km != null ? `<span class="card2-dist">🚗 ${fmtDist(b.km)}</span>` : ''}
       </div>
-      <div class="card2-body">
-        <div class="name">${esc(b.name)}</div>
-        <div class="spec">${del ? esc(b.desc || '') : re ? esc(b.category) : isDoc ? 'طبيب متخصص في ' + esc(b.specialty) + (b.price ? ' • الكشف ' + esc(b.price) + ' جنيه' : '') : esc(b.category)}</div>
-        ${reFacts}
-        ${del ? '' : `<div class="info"><div>📍 ${esc(b.address)}${b.landmark ? ' · ' + esc(b.landmark) : ''}</div></div>`}
-        <div class="card2-btns">
-          ${ph ? `<a class="btn wa" target="_blank" rel="noopener" href="${waBizUrl(b, ph)}" data-track-wa="${b.id}">💬 ${isDoc ? 'احجز واتساب' : 'اطلب واتساب'}</a>` : ''}
-          ${ph ? `<a class="btn call" href="tel:${ph}" data-track-call="${b.id}">📞 اتصال</a>` : ''}
-          <a class="btn loc" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.lat && b.lng ? b.lat + ',' + b.lng : ((b.name || '') + ' ' + (b.address || '') + ' منوف'))}">📍 المكان</a>
+      <div class="biz-body">
+        <div class="biz-main">
+          <div class="biz-top">
+            <div style="min-width:0;flex:1">
+              <div class="name">${esc(b.name)}</div>
+              <div class="spec">${del ? esc(b.desc || '') : re ? esc(b.category) : isDoc ? esc(b.specialty) : esc(b.category)}</div>
+            </div>
+          </div>
+          ${reFacts}
+          <div class="info">
+            ${b.price && isDoc ? `<div>💰 الكشف: ${esc(b.price)} جنيه</div>` : ''}
+            ${del ? '' : `<div>📍 ${esc(b.address)}${b.landmark ? ' · ' + esc(b.landmark) : ''}</div>`}
+            <div class="tags">
+              ${rt.n ? `<span class="rt">⭐ ${rt.avg.toFixed(1)} (${rt.n} تقييم)</span>` : ''}
+              ${b.km != null ? `<span class="dist">🚗 ${fmtDist(b.km)}</span>` : ''}
+            </div>
+          </div>
         </div>
+        <div class="biz-thumb-wrap"><img class="biz-thumb" src="${esc(cover)}" loading="lazy" alt="" onerror="this.src='${catImg}'"></div>
+      </div>
+      <div class="biz-btns">
+        ${ph ? `<a class="btn wa" target="_blank" rel="noopener" href="${waBizUrl(b, ph)}" data-track-wa="${b.id}">💬 ${isDoc ? 'احجز واتساب' : 'اطلب واتساب'}</a>` : ''}
+        ${ph ? `<a class="btn call" href="tel:${ph}" data-track-call="${b.id}">📞 اتصال</a>` : ''}
+        <a class="btn loc" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.lat && b.lng ? b.lat + ',' + b.lng : ((b.name || '') + ' ' + (b.address || '') + ' منوف'))}">📍 المكان</a>
       </div>
     </div>`;
   }).join('');
@@ -3993,10 +4001,14 @@ $('browseList').onclick = e => {
   const f = e.target.closest('[data-fav]');
   if (f) {
     const id = f.dataset.fav;
-    favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+    const added = !favs.includes(id);
+    favs = added ? [...favs, id] : favs.filter(x => x !== id);
     localStorage.setItem('menouf_favs', JSON.stringify(favs));
+    f.textContent = added ? '❤️' : '🤍';
+    f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop');
     renderProfileCard();
-    return renderBrowse();
+    if (browseCat === 'المفضلة') return renderBrowse();
+    return;
   }
   const c = e.target.closest('[data-open]');
   if (!c || e.target.closest('a')) return;
