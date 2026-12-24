@@ -1072,6 +1072,13 @@ body{background:var(--bg)}
 .biz-btns .btn.call{background:#fffdf7;color:#0a5c38;border:1.5px solid #cfe3d4;box-shadow:0 6px 16px rgba(23,48,31,.08)}
 :root[data-theme="dark"] .biz-btns .btn.call{background:rgba(34,197,110,.1);color:#6ee7b7;border-color:rgba(52,211,153,.4)}
 .fav.pop{animation:favPop .45s ease}
+.train-bell{border:1.5px solid #e8d28f;background:#fbf3da;color:#8a6108;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:900;white-space:nowrap;transition:transform .15s ease}
+.train-bell:active{transform:scale(.94)}
+.train-bell.on{background:#083f27;color:#fdf6dd;border-color:#083f27}
+.alert-opts{display:flex;gap:9px;margin-top:14px}
+.alert-opts button{flex:1;border:1.5px solid #cfe3d4;background:#fffdf7;color:#0a5c38;border-radius:16px;padding:14px 2px;font-size:14px;font-weight:900}
+:root[data-theme="dark"] .alert-opts button{background:rgba(34,197,110,.1);color:#6ee7b7;border-color:rgba(52,211,153,.4)}
+.alert-opts button.sel{background:#083f27;color:#fdf6dd;border-color:#083f27}
 .biz-share{margin-top:14px;border:1.5px dashed #d9c27a;border-radius:18px;padding:14px;background:#fffaf0}
 :root[data-theme="dark"] .biz-share{background:rgba(240,195,81,.07)}
 .biz-share h4{margin:0 0 4px;font-size:15px;color:var(--txt)}
@@ -1696,6 +1703,20 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
 </div>
 
 <!-- الطوارئ -->
+<div id="trainAlertModal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h3>🔔 أنبّهك قبل القطار بإيه؟</h3><button class="x" id="closeTrainAlert">✕</button></div>
+    <p class="muted" id="trainAlertInfo" style="font-weight:700"></p>
+    <div class="alert-opts" id="trainAlertOpts">
+      <button type="button" data-lead="10">١٠ دقايق</button>
+      <button type="button" data-lead="30">نص ساعة</button>
+      <button type="button" data-lead="60">ساعة</button>
+      <button type="button" data-lead="120">ساعتين</button>
+    </div>
+    <button type="button" class="btn sm hidden" id="trainAlertOff" style="margin-top:14px;background:#fee2e2;color:#b91c1c;width:100%">إلغاء التنبيه</button>
+    <p class="muted" style="margin-top:12px;font-size:12px;font-weight:700">التنبيه بيشتغل والتطبيق مفتوح أو في الخلفية، بعد ما توافق على الإشعارات مرة واحدة.</p>
+  </div>
+</div>
 <div id="emergencyModal" class="modal hidden">
   <div class="sheet">
     <div class="row" style="margin-bottom:12px">
@@ -1819,7 +1840,7 @@ function cairoNow() {
 }
 
 /* ---------- إدارة النوافذ وزر الرجوع في الموبايل ---------- */
-const BASE_MODALS = ['bizModal', 'dealModal', 'allDealsModal', 'offerModal', 'notifModal', 'emergencyModal', 'azkarModal', 'moreModal'];
+const BASE_MODALS = ['bizModal', 'dealModal', 'allDealsModal', 'offerModal', 'notifModal', 'emergencyModal', 'azkarModal', 'moreModal', 'trainAlertModal'];
 let skipPop = 0;
 let dealFromAllDeals = false; /* العرض اتفتح من قائمة كل العروض؟ الإغلاق يرجع لها */
 
@@ -3051,6 +3072,77 @@ $('delExpiredOffersBtn').onclick = async () => {
 };
 
 /* ---------- القطارات: عرض ---------- */
+const trainKey = t => `${t.dir}|${tDep(t)}|${t.num || ''}`;
+const leadLbl = lead => lead === 10 ? 'قبلها بـ١٠ دقايق' : lead === 30 ? 'قبلها بنص ساعة' : lead === 60 ? 'قبلها بساعة' : 'قبلها بساعتين';
+let trainAlerts = [];
+try { trainAlerts = JSON.parse(localStorage.getItem('menouf_train_alerts') || '[]'); } catch (e) {}
+const trainAlertFor = t => trainAlerts.find(a => a.key === trainKey(t) && a.fireAt > Date.now());
+const trainTimers = {};
+function saveTrainAlerts() {
+  trainAlerts = trainAlerts.filter(a => a.fireAt > Date.now());
+  localStorage.setItem('menouf_train_alerts', JSON.stringify(trainAlerts));
+}
+async function fireTrainAlert(a) {
+  const msg = `🚆 قطار ${a.dest} هيتحرك ${a.timeLbl} — ${leadLbl(a.lead)} زي ما طلبت`;
+  toast(msg);
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (reg) reg.showNotification('منوف 360 🚆', { body: msg, dir: 'rtl', lang: 'ar' });
+      else new Notification('منوف 360 🚆', { body: msg });
+    }
+  } catch (e) {}
+  trainAlerts = trainAlerts.filter(x => x.key !== a.key);
+  saveTrainAlerts(); renderTrains();
+}
+function armTrainAlerts() {
+  saveTrainAlerts();
+  trainAlerts.forEach(a => {
+    if (trainTimers[a.key]) return;
+    trainTimers[a.key] = setTimeout(() => fireTrainAlert(a), Math.max(0, a.fireAt - Date.now()));
+  });
+}
+let alertTrain = null;
+$('trainList').onclick = e => {
+  const b = e.target.closest('[data-train-alert]'); if (!b) return;
+  alertTrain = TRAINS.find(t => trainKey(t) === b.dataset.trainAlert); if (!alertTrain) return;
+  const cur = trainAlertFor(alertTrain);
+  $('trainAlertInfo').textContent = `${DIR_LABEL[alertTrain.dir]} — قيام ${fmtTrainTime(tDep(alertTrain))}${alertTrain.num ? ' · قطار ' + alertTrain.num : ''}`;
+  document.querySelectorAll('#trainAlertOpts button').forEach(x => x.classList.toggle('sel', cur && Number(x.dataset.lead) === cur.lead));
+  $('trainAlertOff').classList.toggle('hidden', !cur);
+  showModal('trainAlertModal');
+};
+$('closeTrainAlert').onclick = () => closeBaseModal('trainAlertModal');
+$('trainAlertModal').onclick = e => { if (e.target.id === 'trainAlertModal') closeBaseModal('trainAlertModal'); };
+$('trainAlertOff').onclick = () => {
+  if (!alertTrain) return;
+  const key = trainKey(alertTrain);
+  clearTimeout(trainTimers[key]); delete trainTimers[key];
+  trainAlerts = trainAlerts.filter(a => a.key !== key);
+  saveTrainAlerts(); closeBaseModal('trainAlertModal'); renderTrains();
+  toast('اتلغى تنبيه القطار 🔕');
+};
+$('trainAlertOpts').onclick = async e => {
+  const b = e.target.closest('[data-lead]'); if (!b || !alertTrain) return;
+  const lead = Number(b.dataset.lead);
+  const { cur } = cairoNow();
+  let diffMin = toMin(tDep(alertTrain)) - cur;
+  if (diffMin < 0) diffMin += 1440;
+  const fireInMin = diffMin - lead;
+  if (fireInMin <= 0) return toast('القطار أقرب من كده، اختار وقت تنبيه أصغر ⏱');
+  if ('Notification' in window && Notification.permission === 'default') {
+    try { await Notification.requestPermission(); } catch (err) {}
+  }
+  const key = trainKey(alertTrain);
+  clearTimeout(trainTimers[key]); delete trainTimers[key];
+  trainAlerts = trainAlerts.filter(a => a.key !== key);
+  trainAlerts.push({ key, lead, fireAt: Date.now() + fireInMin * 60000, dest: SHORT_DIR[alertTrain.dir] || DIR_LABEL[alertTrain.dir], timeLbl: fmtTrainTime(tDep(alertTrain)) });
+  saveTrainAlerts(); armTrainAlerts();
+  closeBaseModal('trainAlertModal'); renderTrains();
+  toast(`تمام 🔔 هنبّهك ${leadLbl(lead)} من قطار ${fmtTrainTime(tDep(alertTrain))}`);
+};
+armTrainAlerts();
 function renderTrains() {
   $('trainChips').innerHTML = Object.keys(DIR_LABEL).map(k =>
     `<button class="chip ${k === trainDir ? 'on' : ''}" data-tdir="${k}">${esc(SHORT_DIR[k])} ${k.startsWith('out') ? '←' : '→'}</button>`).join('');
@@ -3073,6 +3165,7 @@ function renderTrains() {
         </div>
         ${(t.num || t.type) ? `<div class="info" style="margin-top:6px">🚆 ${t.num ? 'قطار ' + esc(t.num) : ''}${t.num && t.type ? ' · ' : ''}${t.type ? esc(t.type) : ''}</div>` : ''}
         ${t.note ? `<div class="muted" style="margin-top:6px">📝 ${esc(t.note)}</div>` : ''}
+        <div style="margin-top:10px"><button type="button" class="train-bell ${trainAlertFor(t) ? 'on' : ''}" data-train-alert="${esc(trainKey(t))}">${trainAlertFor(t) ? '🔔 ' + leadLbl(trainAlertFor(t).lead) + ' ✓' : '🔔 نبّهني قبل القطار'}</button></div>
       </div>`).join('') : '<div class="empty">لا توجد مواعيد لهذا الاتجاه</div>');
 }
 function applyView() {
