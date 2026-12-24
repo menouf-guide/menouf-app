@@ -32,6 +32,7 @@
 <script>
 (function(){
   try {
+    if (localStorage.getItem('menouf_bigfont') === '1') document.documentElement.classList.add('bigfont');
     var savedTheme = localStorage.getItem('menouf_theme');
     var hrNow = new Date().getHours();
     if (savedTheme === 'dark' || (!savedTheme && (hrNow >= 19 || hrNow < 6))) {
@@ -1079,6 +1080,23 @@ body{background:var(--bg)}
 .alert-opts button{flex:1;border:1.5px solid #cfe3d4;background:#fffdf7;color:#0a5c38;border-radius:16px;padding:14px 2px;font-size:14px;font-weight:900}
 :root[data-theme="dark"] .alert-opts button{background:rgba(34,197,110,.1);color:#6ee7b7;border-color:rgba(52,211,153,.4)}
 .alert-opts button.sel{background:#083f27;color:#fdf6dd;border-color:#083f27}
+html.bigfont{font-size:19px}
+html.bigfont .name{font-size:21px}
+html.bigfont .spec,html.bigfont .info,html.bigfont .addr{font-size:16px}
+html.bigfont .biz-btns .btn{font-size:16.5px;padding:15px 4px}
+html.bigfont .cat-card b,html.bigfont .q b{font-size:17px}
+html.bigfont input,html.bigfont .quick-chips button{font-size:16px}
+html.bigfont .ib{width:44px;height:44px;font-size:20px}
+.fav-offers{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.fav-offers::-webkit-scrollbar{display:none}
+.fav-chip{flex:none;display:flex;align-items:center;gap:8px;background:#fff1f2;border:1.5px solid #fecdd3;color:#9f1239;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:900;cursor:pointer}
+:root[data-theme="dark"] .fav-chip{background:rgba(244,63,94,.14);color:#fda4af;border-color:rgba(244,63,94,.4)}
+.rate-ask{position:fixed;inset-inline:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:80;background:#fffdf7;border:1.5px solid #e8d28f;border-radius:20px;padding:14px 16px;box-shadow:0 18px 40px rgba(23,48,31,.28);animation:cardIn .45s ease both}
+:root[data-theme="dark"] .rate-ask{background:#0b2a1c}
+.rate-ask b{font-size:15px;color:var(--txt)}
+.rate-stars{display:flex;gap:6px;margin-top:10px}
+.rate-stars button{flex:1;border:1.5px solid #e8d28f;background:#fbf3da;border-radius:13px;padding:10px 0;font-size:19px}
+.rate-ask .later{margin-top:9px;width:100%;border:0;background:none;color:var(--txt2);font-weight:800;font-size:13px}
 .biz-share{margin-top:14px;border:1.5px dashed #d9c27a;border-radius:18px;padding:14px;background:#fffaf0}
 :root[data-theme="dark"] .biz-share{background:rgba(240,195,81,.07)}
 .biz-share h4{margin:0 0 4px;font-size:15px;color:var(--txt)}
@@ -1247,6 +1265,7 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
       <div class="hact">
         <button class="ib alert" id="emergencyBtn" title="طوارئ">🚨</button>
         <button class="ib" id="bellBtn" title="الإشعارات">🔔<span id="bellCount" class="bell-dot hidden"></span></button>
+        <button class="ib" id="bigFontBtn" title="خط كبير">🔠</button>
         <button class="ib" id="themeBtn" title="تغيير الوضع">🌙</button>
         <button class="ib" id="installBtn" onclick="installApp()" title="تثبيت">📲</button>
         <button class="ib" id="contactBtn" title="الإدارة">💬</button>
@@ -1326,6 +1345,7 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyB1Rh9EwHgQkuqHtSh5PDlyICKK0CO3ccM",authDom
           <span class="sec-title gold-line">🔥 عروض اليوم</span>
           <button type="button" id="moreDealsBtn" class="sec-more">المزيد ‹</button>
         </div>
+        <div class="fav-offers hidden" id="favOffers"></div>
         <div class="ending-strip hidden" id="endingStrip"></div>
         <div class="deals" id="dealsList"></div>
       </div>
@@ -2741,6 +2761,10 @@ function activeOffers() {
 function renderDeals() {
   const list = activeOffers();
   $('dealsBar').classList.toggle('hidden', !list.length);
+  const favOff = list.filter(o => favs.includes(o.bizId));
+  const fo = $('favOffers');
+  fo.classList.toggle('hidden', !favOff.length);
+  fo.innerHTML = favOff.map(o => `<span class="fav-chip" data-deal="${o.id}">❤️ عرض من مفضلتك: ${esc(o.bizName || o.title || '')} ${o.discount ? '· ' + esc(o.discount) : ''}</span>`).join('');
   const ending = list.filter(o => o.expiresAt && o.expiresAt - Date.now() <= 86400000)
     .sort((a, b) => a.expiresAt - b.expiresAt);
   const strip = $('endingStrip');
@@ -2784,6 +2808,7 @@ function openDealById(id, fromAllDeals) {
   $('dWaBtn').onclick = () => {
     const code = 'M360-' + String([...String(o.id)].reduce((a, c) => a + c.charCodeAt(0), 0) % 9000 + 1000);
     const msg = `مرحباً ${o.bizName || biz?.name || ''} 👋\nعايز أطلب عرض: ${o.title || ''}${o.discount ? `\n(${o.discount}) 🔥` : ''}\n🎟️ كود العرض: ${code}\nشفته على تطبيق ${APP_NAME} 📍\nالاسم: \nالعنوان: `;
+    if (o.bizId) queueRateAsk(o.bizId, o.bizName || biz?.name || '');
     window.open(`https://wa.me/2${ph}?text=${encodeURIComponent(msg)}`, '_blank');
   };
   $('dCallBtn').onclick = () => { location.href = 'tel:' + ph; };
@@ -2796,6 +2821,9 @@ function openDealById(id, fromAllDeals) {
 }
 $('dImg').onclick = () => { if ($('dImg').src) openImgZoom($('dImg').src); };
 $('dealsList').onclick = e => {
+  const el = e.target.closest('[data-deal]'); if (el) openDealById(el.dataset.deal, false);
+};
+$('favOffers').onclick = e => {
   const el = e.target.closest('[data-deal]'); if (el) openDealById(el.dataset.deal, false);
 };
 $('endingStrip').onclick = e => {
@@ -3143,6 +3171,54 @@ $('trainAlertOpts').onclick = async e => {
   toast(`تمام 🔔 هنبّهك ${leadLbl(lead)} من قطار ${fmtTrainTime(tDep(alertTrain))}`);
 };
 armTrainAlerts();
+$('bigFontBtn').onclick = () => {
+  const on = document.documentElement.classList.toggle('bigfont');
+  localStorage.setItem('menouf_bigfont', on ? '1' : '0');
+  toast(on ? '🔠 الخط الكبير اشتغل' : '🔠 رجعنا للخط العادي');
+};
+/* تقييم بعد الطلب */
+function queueRateAsk(bizId, bizName) {
+  try {
+    const list = JSON.parse(localStorage.getItem('menouf_rate_ask') || '[]').filter(x => x.bizId !== bizId);
+    list.push({ bizId, bizName, at: Date.now() + 30 * 60000 });
+    localStorage.setItem('menouf_rate_ask', JSON.stringify(list));
+  } catch (e) {}
+}
+function checkRateAsk() {
+  if (guest || !me?.uid || document.querySelector('.rate-ask')) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem('menouf_rate_ask') || '[]'); } catch (e) {}
+  const due = list.find(x => x.at <= Date.now());
+  if (!due) return;
+  const box = document.createElement('div');
+  box.className = 'rate-ask';
+  box.innerHTML = `<b>⭐ طلبك من ${esc(due.bizName)} عجبك؟ قيّمه</b>
+    <div class="rate-stars">${[1,2,3,4,5].map(n => `<button type="button" data-rate="${n}">${'⭐'.repeat(n)}</button>`).join('')}</div>
+    <button type="button" class="later">بعدين</button>`;
+  document.body.appendChild(box);
+  const done = () => {
+    localStorage.setItem('menouf_rate_ask', JSON.stringify(list.filter(x => x.bizId !== due.bizId)));
+    box.remove();
+  };
+  box.querySelector('.later').onclick = () => {
+    due.at = Date.now() + 24 * 3600000;
+    localStorage.setItem('menouf_rate_ask', JSON.stringify(list));
+    box.remove();
+  };
+  box.querySelectorAll('[data-rate]').forEach(btn => btn.onclick = async () => {
+    try {
+      const revData = { bizId: due.bizId, reviewerId: me.uid, reviewerName: profile.name, rating: Number(btn.dataset.rate), text: '', createdAt: serverTimestamp() };
+      await setDoc(doc(db, 'reviews', due.bizId + '_' + me.uid), revData);
+      reviews = reviews.filter(r => !(r.bizId === due.bizId && r.reviewerId === me.uid));
+      reviews.push({ id: due.bizId + '_' + me.uid, ...revData });
+      renderBrowse();
+      toast('شكرًا على تقييمك ⭐');
+    } catch (e) { toast('تعذر حفظ التقييم'); }
+    done();
+  });
+}
+setInterval(checkRateAsk, 60000);
+setTimeout(checkRateAsk, 4000);
 function renderTrains() {
   $('trainChips').innerHTML = Object.keys(DIR_LABEL).map(k =>
     `<button class="chip ${k === trainDir ? 'on' : ''}" data-tdir="${k}">${esc(SHORT_DIR[k])} ${k.startsWith('out') ? '←' : '→'}</button>`).join('');
@@ -3992,6 +4068,7 @@ function renderBrowse() {
           <div class="info">
             ${b.price && isDoc ? `<div>💰 الكشف: ${esc(b.price)} جنيه</div>` : ''}
             ${del ? '' : `<div>📍 ${esc(b.address)}${b.landmark ? ' · ' + esc(b.landmark) : ''}</div>`}
+            ${del && b.km != null ? `<div>🛵 توصيل تقريبي: ${Math.max(10, Math.round(10 + b.km * 5))} جنيه (${fmtDist(b.km)})</div>` : ''}
             <div class="tags">
               ${rt.n ? `<span class="rt">⭐ ${rt.avg.toFixed(1)} (${rt.n} تقييم)</span>` : ''}
               ${b.km != null ? `<span class="dist">🚗 ${fmtDist(b.km)}</span>` : ''}
@@ -4088,7 +4165,12 @@ $('browseList').onclick = e => {
     return;
   }
   const wa = e.target.closest('[data-track-wa]');
-  if (wa) { e.stopPropagation(); trackStat(wa.dataset.trackWa, 'waClicks'); return; }
+  if (wa) {
+    e.stopPropagation(); trackStat(wa.dataset.trackWa, 'waClicks');
+    const wb = approved.find(x => x.id === wa.dataset.trackWa);
+    if (wb) queueRateAsk(wb.id, wb.name);
+    return;
+  }
   const ca = e.target.closest('[data-track-call]');
   if (ca) { e.stopPropagation(); trackStat(ca.dataset.trackCall, 'callClicks'); return; }
   const f = e.target.closest('[data-fav]');
@@ -4153,7 +4235,11 @@ $('mBookWa').onclick = () => {
   if (!ph) return toast('لا يوجد رقم واتساب للعيادة');
   const pName = $('mBookName').value.trim() || profile?.name || 'مريض';
   const day = $('mBookDay').value;
-  const msg = `السلام عليكم، أرغب في حجز كشف لدى ${curBiz.name} (${curBiz.specialty || ''}) عبر تطبيق ${APP_NAME}.\n👤 الاسم: ${pName}\n📅 الموعد المطلوب: ${day}`;
+  const qKey = 'menouf_queue_' + curBiz.id + '_' + new Date().toDateString();
+  const qNum = Number(localStorage.getItem(qKey) || 0) + 1;
+  localStorage.setItem(qKey, String(qNum));
+  const msg = `السلام عليكم، أرغب في حجز كشف لدى ${curBiz.name} (${curBiz.specialty || ''}) عبر تطبيق ${APP_NAME}.\n👤 الاسم: ${pName}\n📅 الموعد المطلوب: ${day}\n🎫 رقم دوري في الحجز من التطبيق: ${qNum}`;
+  toast(`🎫 رقم دورك في الحجز: ${qNum}`);
   trackStat(curBiz.id, 'waClicks');
   window.open(`https://wa.me/2${ph}?text=${encodeURIComponent(msg)}`, '_blank');
 };
